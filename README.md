@@ -28,3 +28,14 @@
 `progress` 탭 열: `id, date, chapters, dojo, updated_at`
 
 `coach_status`가 `requested`인 행의 `pgn`을 보고 `coach_feedback`과 `done`을 적으면 앱의 `모봉 코치 노트`에 표시됩니다.
+
+## 배포 구조
+
+- `main` 브랜치가 원본입니다.
+- GitHub Pages는 `gh-pages` 브랜치를 바라봅니다. 사이트 파일을 고쳤다면 두 브랜치를 함께 갱신하세요.
+
+```bash
+# main에 커밋한 뒤 gh-pages로 사이트 파일만 반영
+rm -rf /tmp/site && mkdir /tmp/site && cp index.html manifest.webmanifest icon-192.png icon-512.png README.md /tmp/site/ && touch /tmp/site/.nojekyll
+cd /tmp/site && git init -b gh-pages && git add -A && git commit -m "사이트 갱신" && git push --force https://github.com/<owner>/<repo>.git gh-pages
+```
