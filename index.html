@@ -2285,9 +2285,9 @@
     </div>
     <div class="admin-note" id="admin-note">👑 관리자 모드 — 지역별 난이도와 정복 표시를 바꿀 수 있어요. (다시 누르면 잠겨요)</div>
     <div class="admin-bulk" id="admin-bulk">
-      <span class="ab-title">17개 지역 난이도 일괄</span>
+      <span class="ab-title">17개 지역 난이도 일괄 · 고르면 바로 적용</span>
       <select id="ad-bulk-level" aria-label="17개 지역에 적용할 난이도"></select>
-      <button class="ab-apply" id="ad-bulk-apply">모두 이 난이도로 일괄 적용</button>
+      <button class="ab-apply" id="ad-bulk-apply">✅ 이 난이도로 다시 적용</button>
       <button class="ab-reset" id="ad-bulk-reset" title="17개 지역을 각 지역의 기본 난이도로 되돌려요">원래 난이도로 초기화</button>
     </div>
 
@@ -2428,13 +2428,13 @@
 
       <div class="set-row">
         <span class="set-ico">🛡️</span>
-        <div class="set-txt"><b>수호 방패</b><span>상대가 바로 잡을 수 있는 자리에 두면 한 번 멈춰 세워요.</span></div>
+        <div class="set-txt"><b>수호 방패</b><span>상대가 바로 잡을 수 있는 자리에 두면 한 번 멈춰 세워요. 켜고 끈 값은 기억해요.</span></div>
         <button class="switch" id="sw-shield" role="switch" aria-checked="true" aria-label="수호 방패"><span class="knob"></span></button>
       </div>
 
       <div class="set-row">
         <span class="set-ico">📡</span>
-        <div class="set-txt"><b>매의 눈</b><span>상대가 노리는 우리 말과, 공짜로 잡을 수 있는 적 말을 색으로 표시해요.</span></div>
+        <div class="set-txt"><b>매의 눈</b><span>상대가 노리는 우리 말과, 공짜로 잡을 수 있는 적 말을 색으로 표시해요. 켜고 끈 값은 기억해요.</span></div>
         <button class="switch" id="sw-hawk" role="switch" aria-checked="false" aria-label="매의 눈"><span class="knob"></span></button>
       </div>
 
@@ -3995,13 +3995,15 @@ const DOJO_PUZZLES = [
    ============================================================================ */
 const Store = (() => {
   const K = 'arcadia_chess_v2';
-  let d = { clearedChapters: [], clearedDojo: [], theme: 0, levels: {}, pvpKidsOnly: true, pvpKidSide: 'w' };
+  let d = { clearedChapters: [], clearedDojo: [], theme: 0, levels: {}, pvpKidsOnly: true, pvpKidSide: 'w', shieldOn: true, hawkOn: false };
   try { const s = JSON.parse(localStorage.getItem(K)); if (s) d = { ...d, ...s }; } catch (e) {}
   if (!Array.isArray(d.clearedChapters)) d.clearedChapters = [];
   if (!Array.isArray(d.clearedDojo)) d.clearedDojo = [];
   if (!d.levels || typeof d.levels !== 'object') d.levels = {};
   if (typeof d.pvpKidsOnly !== 'boolean') d.pvpKidsOnly = true;
   if (d.pvpKidSide !== 'w' && d.pvpKidSide !== 'b') d.pvpKidSide = 'w';
+  if (typeof d.shieldOn !== 'boolean') d.shieldOn = true;   // 수호 방패 — 처음엔 켜짐
+  if (typeof d.hawkOn !== 'boolean') d.hawkOn = false;      // 매의 눈 — 처음엔 꺼짐
 
   function save() { try { localStorage.setItem(K, JSON.stringify(d)); } catch (e) {} }
   function normLv(v) {
@@ -4042,6 +4044,11 @@ const Store = (() => {
     pvpKidSide() { return d.pvpKidSide === 'b' ? 'b' : 'w'; },
     setPvpKidsOnly(on) { d.pvpKidsOnly = !!on; save(); },
     setPvpKidSide(side) { d.pvpKidSide = side === 'b' ? 'b' : 'w'; save(); },
+    // 전투 도구 — 수호 방패·매의 눈을 켜고 끈 값을 이 기기에 그대로 저장한다
+    shieldOn() { return d.shieldOn !== false; },
+    hawkOn() { return d.hawkOn === true; },
+    setShieldOn(on) { d.shieldOn = !!on; save(); },
+    setHawkOn(on) { d.hawkOn = !!on; save(); },
     merge(src) {
       let changed = false;
       (src && src.chapters || []).forEach(id => {
@@ -4200,8 +4207,8 @@ const App = (() => {
   let repKeys = [];
 
   // 협동 도구
-  let shieldOn = true;
-  let hawkOn = false;
+  let shieldOn = Store.shieldOn();
+  let hawkOn = Store.hawkOn();
   let adminOn = false;
   let mapSel = 0;
   let hintStep = 0;
@@ -5093,13 +5100,16 @@ const App = (() => {
     });
   }
 
-  function pushProgress() {
+  // immediate=true 면 700ms 디바운스를 건너뛰고 곧바로 시트에 보낸다(관리자 난이도 변경 등)
+  function pushProgress(immediate) {
     if (!Cloud.connected()) return;
     clearTimeout(progressTimer);
-    progressTimer = setTimeout(() => {
+    const send = () => {
       const d = Store.get();
       Cloud.saveProgress(d.clearedChapters, d.clearedDojo, d.levels).catch(() => {});
-    }, 700);
+    };
+    if (immediate === true) { send(); return; }
+    progressTimer = setTimeout(send, 700);
   }
 
   function pullProgress(loud) {
@@ -5529,7 +5539,7 @@ const App = (() => {
     const lv = Math.max(1, Math.min(8, Math.round(Number(value) || 1)));
     const info = lvInfo(lv);
     CHAPTERS.forEach(ch => Store.setLevel(ch.id, lv));
-    pushProgress();
+    pushProgress(true);
     if (mode === 'battle') { syncLevelControls(); updateBattleUI(); }
     refreshMap();
     toast(`👑 17개 지역 난이도를 모두 Lv.${lv} ${info.name} (${info.tag})로 바꿨어요!`);
@@ -5539,7 +5549,7 @@ const App = (() => {
   // 17개 지역을 각 지역 기본 난이도로 되돌린다
   function resetBulkLevels() {
     Store.resetLevels();
-    pushProgress();
+    pushProgress(true);
     if (mode === 'battle') { syncLevelControls(); updateBattleUI(); }
     refreshMap();
     toast('🔄 17개 지역 난이도를 각 지역 기본값으로 되돌렸어요.');
@@ -5583,7 +5593,7 @@ const App = (() => {
       const idx = +s.dataset.idx;
       const lv = Math.max(1, Math.min(8, +s.value));
       Store.setLevel(CHAPTERS[idx].id, lv);
-      pushProgress();
+      pushProgress(true);
       const info = lvInfo(lv);
       refreshMap();
       toast(`👑 ${CHAPTERS[idx].region} 난이도 → Lv.${lv} ${info.name} (${info.tag})`);
@@ -5593,7 +5603,7 @@ const App = (() => {
       const ch = CHAPTERS[idx];
       const on = !clearedIds().includes(Number(ch.id));
       Store.setChapterCleared(ch.id, on);
-      pushProgress();
+      pushProgress(true);
       refreshMap();
       toast(on ? `🚩 ${ch.region} 정복 완료로 표시했어요.` : `${ch.region} 정복 표시를 지웠어요.`);
     }));
@@ -5601,7 +5611,7 @@ const App = (() => {
     const rc = el.querySelector('[data-act="reset-clear"]');
     if (rc) rc.addEventListener('click', () => {
       CHAPTERS.forEach(ch => Store.setChapterCleared(ch.id, false));
-      pushProgress();
+      pushProgress(true);
       refreshMap();
       toast('🧹 정복 표시를 모두 지웠어요.');
     });
@@ -5719,7 +5729,7 @@ const App = (() => {
     const prev = Store.levelOf(ch);
     if (prev !== lv) {
       Store.setLevel(ch.id, lv);
-      pushProgress();
+      pushProgress(true);
       const info = lvInfo(lv);
       toast(`🎚️ ${ch.region} 난이도를 Lv.${lv} ${info.name}(${info.tag})으로 저장했어요!`);
     }
@@ -5779,7 +5789,9 @@ const App = (() => {
     savedGameId = null;
     shieldCount = 0;
     resetSaveButtons();
-    shieldOn = !passAndPlay && Store.levelOf(CHAPTERS[chapterIdx]) <= 3;
+    // 🛡️ 수호 방패·📡 매의 눈은 판을 새로 열어도 마지막에 켜고 끈 값을 그대로 쓴다
+    shieldOn = Store.shieldOn();
+    hawkOn = Store.hawkOn();
     updateToolBtns();
     document.getElementById('panel-battle').style.display = 'block';
     document.getElementById('panel-review').style.display = 'none';
@@ -5868,6 +5880,12 @@ const App = (() => {
 
     syncToggles();
     syncPvpToolLock();
+  }
+
+  // 도구바·설정창에서 켜고 끈 수호 방패·매의 눈 상태를 이 기기에 바로 저장한다
+  function saveToolPrefs() {
+    Store.setShieldOn(shieldOn);
+    Store.setHawkOn(hawkOn);
   }
 
   /* ---------- 2인 대국 — 아이만 전투도구 사용 ---------- */
@@ -6145,12 +6163,14 @@ const App = (() => {
     document.getElementById('sw-shield').addEventListener('click', () => {
       if (blockedByPvp()) return;
       shieldOn = !shieldOn;
+      saveToolPrefs();
       updateToolBtns();
       toast(shieldOn ? '🛡️ 수호 방패가 켜졌어요!' : '🛡️ 수호 방패를 껐어요.');
     });
     document.getElementById('sw-hawk').addEventListener('click', () => {
       if (blockedByPvp()) return;
       hawkOn = !hawkOn;
+      saveToolPrefs();
       updateToolBtns();
       renderBoard();
       toast(hawkOn ? '📡 매의 눈이 켜졌어요!' : '📡 매의 눈을 껐어요.');
@@ -6179,6 +6199,9 @@ const App = (() => {
 
     // 🗺️ 정복 지도 관리자 모드 & 지역 연결
     document.getElementById('btn-admin').addEventListener('click', toggleAdmin);
+    // 👑 일괄 난이도 — 드롭다운만 바꿔도 버튼 없이 즉시 17개 지역에 적용된다
+    const bulkSel = document.getElementById('ad-bulk-level');
+    if (bulkSel) bulkSel.addEventListener('change', () => { applyBulkLevel(bulkSel.value); });
     document.getElementById('ad-bulk-apply').addEventListener('click', () => {
       applyBulkLevel(document.getElementById('ad-bulk-level').value);
     });
@@ -6187,12 +6210,12 @@ const App = (() => {
 
     document.getElementById('btn-shield').addEventListener('click', () => {
       if (blockedByPvp()) return;
-      shieldOn = !shieldOn; updateToolBtns();
+      shieldOn = !shieldOn; saveToolPrefs(); updateToolBtns();
       toast(shieldOn ? '🛡️ 수호 방패가 켜졌어요!' : '🛡️ 수호 방패를 껐어요.');
     });
     document.getElementById('btn-hawk').addEventListener('click', () => {
       if (blockedByPvp()) return;
-      hawkOn = !hawkOn; updateToolBtns(); renderBoard();
+      hawkOn = !hawkOn; saveToolPrefs(); updateToolBtns(); renderBoard();
     });
 
     // 2단계 아빠 작전 힌트 — 0 → 1 → 2 → 0(취소) 순환
@@ -6311,6 +6334,9 @@ const App = (() => {
       pullProgress(false);
     }
 
+    // 저장해 둔 전투 도구 설정(수호 방패·매의 눈)을 그대로 복원한다
+    shieldOn = Store.shieldOn();
+    hawkOn = Store.hawkOn();
     startBattle();
     // 정복 수와 관계없이, 열면 항상 첫 화면(출전 / 2인 대국)에서 시작한다
     openStart();
