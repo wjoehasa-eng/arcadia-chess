@@ -3814,7 +3814,10 @@ const App = (() => {
           pushProgress();
           const nextNo = dojoIdx + 1;
           const allDone = DOJO_PUZZLES.every(p => Store.get().clearedDojo.includes(p.id));
-          toast(allDone ? '🎉 필살기 성공! 모든 문제를 다 풀었어요!' : `🎉 필살기 성공! 아래 '다음 문제 ▶'로 ${nextNo + 1}번 문제에 도전해요!`);
+          const isLast = dojoIdx >= DOJO_PUZZLES.length - 1;
+          toast(allDone ? '🎉 필살기 성공! 모든 문제를 다 풀었어요!'
+            : isLast ? '🎉 필살기 성공! 마지막 문제까지 해냈어요! \'처음 문제부터 다시\'로 돌아가 볼까요?'
+            : `🎉 필살기 성공! 아래 '다음 문제 ▶'로 ${nextNo + 1}번 문제에 도전해요!`);
         });
       } else {
         SFX.shield();
