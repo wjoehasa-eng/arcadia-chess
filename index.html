@@ -638,24 +638,71 @@
     line-height: 16px;
   }
   .cap-list {
+    display: grid;
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    gap: 4px;
+    margin-top: 4px;
+  }
+  .cap-slot {
+    position: relative;
     display: flex;
     align-items: center;
-    flex-wrap: wrap;
-    gap: 2px;
-    min-height: 30px;
-    margin-top: 3px;
+    justify-content: center;
+    height: 34px;
+    border-radius: 8px;
+    background: rgba(15, 23, 42, 0.42);
+    border: 1px solid rgba(148, 163, 184, 0.14);
+    overflow: hidden;
+    transition: border-color 0.18s, background 0.18s;
   }
-  .cap-list:empty::after {
-    content: "아직 없음";
-    font-size: 11px;
-    font-weight: 700;
-    color: rgba(148, 163, 184, 0.6);
+  .cap-slot.empty {
+    background: rgba(15, 23, 42, 0.22);
+    border-color: rgba(148, 163, 184, 0.08);
+  }
+  .cap-slot.lead-us {
+    background: rgba(16, 185, 129, 0.16);
+    border-color: rgba(16, 185, 129, 0.52);
+  }
+  .cap-slot.lead-them {
+    background: rgba(244, 63, 94, 0.16);
+    border-color: rgba(244, 63, 94, 0.52);
+  }
+  .cap-slot.even {
+    background: rgba(148, 163, 184, 0.12);
+    border-color: rgba(148, 163, 184, 0.28);
+  }
+  .cap-stack {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    max-width: 100%;
   }
   .cap-mini {
-    width: 30px;
-    height: 30px;
+    width: 26px;
+    height: 26px;
     flex: 0 0 auto;
-    filter: drop-shadow(0 1px 2px rgba(0, 0, 0, 0.4));
+    filter: drop-shadow(0 1px 2px rgba(0, 0, 0, 0.45));
+  }
+  .cap-stack .cap-mini + .cap-mini {
+    margin-left: -14px;
+  }
+  .cap-mini.cap-ghost {
+    opacity: 0.17;
+    filter: grayscale(1);
+  }
+  .cap-cnt {
+    position: absolute;
+    bottom: 1px;
+    right: 2px;
+    font-size: 9.5px;
+    font-weight: 900;
+    line-height: 13px;
+    padding: 0 3.5px;
+    border-radius: 5px;
+    background: rgba(11, 17, 32, 0.88);
+    color: var(--gold-light);
+    border: 1px solid rgba(245, 158, 11, 0.4);
+    pointer-events: none;
   }
   .adv-badge {
     font-size: 11.5px;
@@ -1003,6 +1050,59 @@
     margin: 8px 0 0;
   }
   .admin-note.show { display: block; }
+
+  /* 👑 관리자 — 17개 지역 난이도 일괄 설정 바 */
+  .admin-bulk {
+    display: none;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 6px;
+    margin-top: 6px;
+    padding: 7px 9px;
+    border-radius: 10px;
+    background: rgba(245, 158, 11, 0.1);
+    border: 1px solid rgba(245, 158, 11, 0.4);
+  }
+  .admin-bulk.show { display: flex; }
+  .admin-bulk .ab-title {
+    font-size: 11px;
+    font-weight: 900;
+    color: #fcd34d;
+    white-space: nowrap;
+  }
+  .admin-bulk select {
+    flex: 1 1 150px;
+    min-width: 0;
+    font-size: 11.5px;
+    font-weight: 800;
+    color: #fef3c7;
+    background: rgba(15, 23, 42, 0.9);
+    border: 1px solid rgba(245, 158, 11, 0.45);
+    border-radius: 8px;
+    padding: 5px 6px;
+  }
+  .admin-bulk button {
+    font-size: 11px;
+    font-weight: 900;
+    padding: 6px 9px;
+    border-radius: 8px;
+    border: 1px solid rgba(245, 158, 11, 0.45);
+    background: rgba(245, 158, 11, 0.18);
+    color: #fef3c7;
+    cursor: pointer;
+    white-space: nowrap;
+  }
+  .admin-bulk button.ab-apply {
+    background: linear-gradient(135deg, #f59e0b, #fbbf24);
+    color: #3b2503;
+    border-color: rgba(251, 191, 36, 0.9);
+  }
+  .admin-bulk button.ab-reset {
+    background: rgba(15, 23, 42, 0.7);
+    color: #fcd34d;
+    opacity: 0.9;
+  }
+  .admin-bulk button:active { transform: translateY(1px); }
 
   .map-body {
     display: grid;
@@ -1458,9 +1558,11 @@
   .score-line b.us { color: #6ee7b7; }
   .score-line b.them { color: #fda4af; }
   .mat-row {
-    display: flex;
+    display: grid;
+    grid-template-columns: repeat(5, minmax(0, 1fr));
     gap: 4px;
-    margin-top: 7px;
+    /* 잡힌 기물 슬롯(.cap-row의 좌우 패딩 8px + 테두리 1px)과 세로 열을 맞춘다 */
+    margin: 7px 9px 0;
     padding-top: 7px;
     border-top: 1px solid rgba(148, 163, 184, 0.12);
   }
@@ -1913,7 +2015,9 @@
     .modal-title { font-size: 16.5px; }
     .boss-portrait { width: 50px; height: 50px; border-radius: 12px; }
     .boss-name { font-size: 13px; }
-    .cap-mini { width: 26px; height: 26px; }
+    .cap-slot { height: 32px; }
+    .cap-mini { width: 24px; height: 24px; }
+    .cap-stack .cap-mini + .cap-mini { margin-left: -12px; }
     .cap-label { font-size: 11px; }
     .promo-grid { gap: 6px; }
     .map-body { grid-template-columns: 1fr; }
@@ -2174,12 +2278,18 @@
       서울부터 제주까지, 대한민국 17개 시·도에 흩어진 별빛 조각을 되찾아 지도를 밝혀요! 지역을 누르면 보스 이야기와 <b>난이도 설정</b>이 열려요.
     </p>
     <div class="map-legend">
-      <span class="easy">Lv.1–2 아이용</span>
-      <span class="mid">Lv.3–4 초중급</span>
-      <span class="high">Lv.5–6 아빠급</span>
-      <span class="boss">Lv.7–8 도전</span>
+      <span class="easy">Lv.1–2 7세 시작</span>
+      <span class="mid">Lv.3–4 7세 적응·초1</span>
+      <span class="high">Lv.5–6 초등 전술</span>
+      <span class="boss">Lv.7–8 아빠·진검승부</span>
     </div>
     <div class="admin-note" id="admin-note">👑 관리자 모드 — 지역별 난이도와 정복 표시를 바꿀 수 있어요. (다시 누르면 잠겨요)</div>
+    <div class="admin-bulk" id="admin-bulk">
+      <span class="ab-title">17개 지역 난이도 일괄</span>
+      <select id="ad-bulk-level" aria-label="17개 지역에 적용할 난이도"></select>
+      <button class="ab-apply" id="ad-bulk-apply">모두 이 난이도로 일괄 적용</button>
+      <button class="ab-reset" id="ad-bulk-reset" title="17개 지역을 각 지역의 기본 난이도로 되돌려요">원래 난이도로 초기화</button>
+    </div>
 
     <div class="map-body">
       <div class="map-canvas">
@@ -2205,7 +2315,7 @@
     <div id="story-portrait" style="width:84px; height:84px; margin:0 auto 10px;"></div>
     <div style="font-size:12px; font-weight:800; color:var(--sky); margin-bottom:4px;" id="story-chapter-tag">제1장 · 서울</div>
     <h2 class="modal-title" id="story-title">허술한 고블린 척후병 '픽스'</h2>
-    <div class="story-level" id="story-level">Lv.1 입문 (~400)</div>
+    <div class="story-level" id="story-level">Lv.1 입문 (7세 시작)</div>
     <div class="story-lv-row" id="story-lv-row">
       <button class="lv-step" id="story-lv-down" aria-label="난이도 한 단계 내리기" title="난이도 한 단계 내리기">−</button>
       <select class="story-lv-pick" id="story-lv-select" aria-label="이 지역 대국 난이도" title="눌러서 이 지역 난이도를 바꿔요"></select>
@@ -2365,11 +2475,11 @@
       <div class="set-sec-title">AI 난이도</div>
       <div class="set-row" style="border-bottom:none;">
         <span class="set-ico">🎚️</span>
-        <div class="set-txt"><b>현재 대국 난이도</b><span id="set-lv-desc">Lv.1 입문 (~400)</span></div>
+        <div class="set-txt"><b>현재 대국 난이도</b><span id="set-lv-desc">Lv.1 입문 (7세 시작)</span></div>
       </div>
       <div class="set-lv-block" id="set-lv-block">
         <input type="range" id="set-lv-range" min="1" max="8" step="1" value="1" aria-label="현재 대국 난이도">
-        <div class="set-lv-scale"><span>Lv.1 입문</span><span>Lv.4 초중급</span><span>Lv.8 마왕</span></div>
+        <div class="set-lv-scale"><span>Lv.1 7세 시작</span><span>Lv.4 초1·메이트</span><span>Lv.8 진검승부</span></div>
         <p class="modal-note" style="margin-top:2px;">슬라이더를 움직이면 상대의 다음 수부터 바로 새 난이도로 둬요. 이 지역의 난이도로도 저장돼요.</p>
       </div>
 
@@ -3289,9 +3399,9 @@ const Chess = (() => {
 
   function status(s, repeatCount = 1) {
     if (legalMoves(s, s.turn).length === 0) return inCheck(s, s.turn) ? 'checkmate' : 'stalemate';
-    if (s.halfmove >= 100) return 'draw';
-    if (insufficient(s)) return 'draw';
-    if (repeatCount >= 3) return 'draw';
+    if (repeatCount >= 3) return 'draw_repetition';
+    if (insufficient(s)) return 'draw_insufficient';
+    if (s.halfmove >= 100) return 'draw_50move';
     return 'playing';
   }
 
@@ -3386,17 +3496,17 @@ const Chess = (() => {
 })();
 
 /* ============================================================================
-   5. AI 엔진 (Negamax + Alpha-Beta + Quiescence + PST + 8단계 스케일링)
+   5. AI 엔진 (학습 단계형 8레벨 · Negamax + Alpha-Beta + Quiescence + 엔드게임/반복 제어)
    ============================================================================ */
 const LEVELS = [
-  { lv: 1, name: '입문', elo: 400, desc: '말 움직임 익히기 · 거의 랜덤' },
-  { lv: 2, name: '새싹', elo: 550, desc: '공짜 말만 가끔 잡기 · 실수 찾기' },
-  { lv: 3, name: '초급', elo: 700, desc: '1수 앞 보기 · 잦은 빈틈' },
-  { lv: 4, name: '초중급', elo: 850, desc: '1수 앞 보기 · 가끔 실수' },
-  { lv: 5, name: '중급', elo: 1000, desc: '2수 앞 보기 · 가끔 실수' },
-  { lv: 6, name: '중상급', elo: 1200, desc: '2수 앞 보기 · 반격 계산' },
-  { lv: 7, name: '상급', elo: 1400, desc: '2수 정밀 수읽기 · 전술 대응' },
-  { lv: 8, name: '마왕', elo: 1600, desc: '3수 앞 정밀 탐색 · 진검승부' }
+  { lv: 1, name: '입문', tag: '7세 시작', elo: 400, desc: '규칙 익히기 · 공짜 말 내어줌 · 1수 메이트 허용' },
+  { lv: 2, name: '새싹', tag: '7세 초입', elo: 550, desc: '공짜 말 사냥 · 내 기물 안전 지키기 연습' },
+  { lv: 3, name: '초급', tag: '7세 적응', elo: 700, desc: '기물 점수(1·3·3·5·9) 비교 · 되잡기 입문' },
+  { lv: 4, name: '초중급', tag: '7세 우수·초1', elo: 850, desc: '중앙 차지·전개 · 1수 체크메이트 방어/공격' },
+  { lv: 5, name: '중급', tag: '초등 저학년', elo: 1000, desc: '2수 앞+되잡기 · 포크/핀 실전 전술 입문' },
+  { lv: 6, name: '중상급', tag: '초등 고학년', elo: 1200, desc: '2수 정밀+되잡기 강화 · 공짜 기물 안 줌' },
+  { lv: 7, name: '상급', tag: '아빠 연습용', elo: 1400, desc: '3수 앞 수읽기 · 단단한 오프닝·전술 대응' },
+  { lv: 8, name: '마왕', tag: '진검승부', elo: 1600, desc: '3~4수 최정밀 탐색 · 실수 없는 엔드게임' }
 ];
 function lvInfo(level) {
   const lv = Math.max(1, Math.min(8, Math.round(Number(level) || 1)));
@@ -3412,9 +3522,29 @@ const AI = (() => {
   const PST_P = [[0,0,0,0,0,0,0,0],[50,50,50,50,50,50,50,50],[10,10,20,30,30,20,10,10],[5,5,10,28,28,10,5,5],[0,0,0,24,24,0,0,0],[5,-5,-10,0,0,-10,-5,5],[5,10,10,-20,-20,10,10,5],[0,0,0,0,0,0,0,0]];
   const PST_N = [[-50,-40,-30,-30,-30,-30,-40,-50],[-40,-20,0,0,0,0,-20,-40],[-30,0,12,16,16,12,0,-30],[-30,5,16,22,22,16,5,-30],[-30,0,16,22,22,16,0,-30],[-30,5,12,16,16,12,5,-30],[-40,-20,0,5,5,0,-20,-40],[-50,-40,-30,-30,-30,-30,-40,-50]];
   const PST_C = [[-20,-10,-10,-5,-5,-10,-10,-20],[-10,0,0,0,0,0,0,-10],[-10,0,8,12,12,8,0,-10],[-5,5,12,18,18,12,5,-5],[-5,5,12,18,18,12,5,-5],[-10,0,8,12,12,8,0,-10],[-10,0,0,0,0,0,0,-10],[-20,-10,-10,-5,-5,-10,-10,-20]];
+  const PST_R = [[0,0,4,8,8,4,0,0],[12,18,18,20,20,18,18,12],[-4,0,0,0,0,0,0,-4],[-4,0,0,0,0,0,0,-4],[-4,0,0,0,0,0,0,-4],[-4,0,0,0,0,0,0,-4],[-4,0,0,0,0,0,0,-4],[0,0,4,10,10,4,0,0]];
+  const PST_KM = [[-30,-40,-40,-50,-50,-40,-40,-30],[-30,-40,-40,-50,-50,-40,-40,-30],[-30,-40,-40,-50,-50,-40,-40,-30],[-30,-40,-40,-50,-50,-40,-40,-30],[-20,-30,-30,-40,-40,-30,-30,-20],[-10,-20,-20,-20,-20,-20,-20,-10],[12,14,0,0,0,0,14,12],[18,28,12,0,0,10,28,18]];
+  const PST_KE = [[-30,-20,-15,-10,-10,-15,-20,-30],[-20,-8,0,4,4,0,-8,-20],[-15,0,14,20,20,14,0,-15],[-10,4,20,28,28,20,4,-10],[-10,4,20,28,28,20,4,-10],[-15,0,14,20,20,14,0,-15],[-20,-8,0,4,4,0,-8,-20],[-30,-20,-15,-10,-10,-15,-20,-30]];
+
+  let searchDeadline = 0;
+  let searchNodes = 0;
+  let searchAborted = false;
 
   function evaluateWhite(s, usePST = true) {
-    let sc = 0;
+    let sc = 0, nonPawnW = 0, nonPawnB = 0, matW = 0, matB = 0;
+    let wk = null, bk = null;
+    for (let r = 0; r < 8; r++) {
+      for (let c = 0; c < 8; c++) {
+        const p = s.board[r][c];
+        if (!p) continue;
+        if (p.type === 'k') { if (p.color === 'w') wk = { r, c }; else bk = { r, c }; continue; }
+        const v = VAL[p.type];
+        if (p.color === 'w') { matW += v; if (p.type !== 'p') nonPawnW += v; }
+        else { matB += v; if (p.type !== 'p') nonPawnB += v; }
+      }
+    }
+    const isEndgame = (nonPawnW + nonPawnB) <= 2600;
+
     for (let r = 0; r < 8; r++) {
       for (let c = 0; c < 8; c++) {
         const p = s.board[r][c];
@@ -3425,8 +3555,22 @@ const AI = (() => {
           if (p.type === 'p') v += PST_P[rr][c];
           else if (p.type === 'n') v += PST_N[rr][c];
           else if (p.type === 'b' || p.type === 'q') v += PST_C[rr][c];
+          else if (p.type === 'r') v += PST_R[rr][c];
+          else if (p.type === 'k') v += isEndgame ? PST_KE[rr][c] : PST_KM[rr][c];
         }
         sc += (p.color === 'w' ? v : -v);
+      }
+    }
+
+    // 엔드게임 마무리 유도: 크게 유리한 쪽이 상대 킹을 구석으로 몰고 내 킹을 가까이 붙이도록 평가
+    if (usePST && wk && bk) {
+      const kDist = Math.abs(wk.r - bk.r) + Math.abs(wk.c - bk.c);
+      if (matW - matB >= 400 && matB <= 500) {
+        const bkEdge = Math.max(Math.abs(bk.r - 3.5), Math.abs(bk.c - 3.5));
+        sc += Math.round(bkEdge * 18) + (14 - kDist) * 7;
+      } else if (matB - matW >= 400 && matW <= 500) {
+        const wkEdge = Math.max(Math.abs(wk.r - 3.5), Math.abs(wk.c - 3.5));
+        sc -= Math.round(wkEdge * 18) + (14 - kDist) * 7;
       }
     }
     return sc;
@@ -3434,38 +3578,49 @@ const AI = (() => {
 
   function order(moves, s) {
     return moves.sort((a, b) => {
-      const sa = (a.capture ? VAL[a.capture] * 10 - VAL[s.board[a.from.r][a.from.c].type] : 0) + (a.promo ? 800 : 0) + (a.castle ? 50 : 0);
-      const sb = (b.capture ? VAL[b.capture] * 10 - VAL[s.board[b.from.r][b.from.c].type] : 0) + (b.promo ? 800 : 0) + (b.castle ? 50 : 0);
+      const sa = (a.capture ? VAL[a.capture] * 10 - VAL[s.board[a.from.r][a.from.c].type] : 0) + (a.promo ? 800 : 0) + (a.castle ? 55 : 0);
+      const sb = (b.capture ? VAL[b.capture] * 10 - VAL[s.board[b.from.r][b.from.c].type] : 0) + (b.promo ? 800 : 0) + (b.castle ? 55 : 0);
       return sb - sa;
     });
   }
 
   function quiesce(s, alpha, beta, colorSign, qDepth = 2) {
+    if (searchDeadline && (++searchNodes & 255) === 0 && Date.now() > searchDeadline) {
+      searchAborted = true;
+      return evaluateWhite(s, true) * colorSign;
+    }
     const stand = evaluateWhite(s, true) * colorSign;
     if (stand >= beta) return beta;
     if (alpha < stand) alpha = stand;
     if (qDepth <= 0) return alpha;
 
-    const caps = order(Chess.legalMoves(s, s.turn).filter(m => m.capture), s);
+    const caps = order(Chess.legalMoves(s, s.turn).filter(m => m.capture || m.promo), s);
     for (const m of caps) {
       const sc = -quiesce(Chess.makeMove(s, m), -beta, -alpha, -colorSign, qDepth - 1);
+      if (searchAborted) return alpha;
       if (sc >= beta) return beta;
       if (sc > alpha) alpha = sc;
     }
     return alpha;
   }
 
-  function negamax(s, depth, alpha, beta, colorSign, useQ = true) {
+  function negamax(s, depth, alpha, beta, colorSign, useQ = true, qDepth = 2) {
+    if (searchDeadline && (++searchNodes & 255) === 0 && Date.now() > searchDeadline) {
+      searchAborted = true;
+      return evaluateWhite(s, true) * colorSign;
+    }
     const moves = Chess.legalMoves(s, s.turn);
     if (moves.length === 0) {
       return Chess.inCheck(s, s.turn) ? -90000 - depth * 100 : 0;
     }
-    if (depth === 0) return useQ ? quiesce(s, alpha, beta, colorSign, 2) : evaluateWhite(s, true) * colorSign;
+    if (Chess.insufficient(s) || s.halfmove >= 100) return 0;
+    if (depth === 0) return useQ ? quiesce(s, alpha, beta, colorSign, qDepth) : evaluateWhite(s, true) * colorSign;
 
     order(moves, s);
     let best = -Infinity;
     for (const m of moves) {
-      const sc = -negamax(Chess.makeMove(s, m), depth - 1, -beta, -alpha, -colorSign, useQ);
+      const sc = -negamax(Chess.makeMove(s, m), depth - 1, -beta, -alpha, -colorSign, useQ, qDepth);
+      if (searchAborted) return best > -Infinity ? best : alpha;
       if (sc > best) best = sc;
       if (sc > alpha) alpha = sc;
       if (alpha >= beta) break;
@@ -3473,83 +3628,277 @@ const AI = (() => {
     return best;
   }
 
-  function bestMove(s, depth = 2, useQ = true) {
+  function bestMove(s, depth = 2, useQ = true, qDepth = 2, repMap = null, timeBudgetMs = 0) {
     const moves = order(Chess.legalMoves(s, s.turn), s);
     if (!moves.length) return null;
     const sign = s.turn === 'w' ? 1 : -1;
+    searchDeadline = timeBudgetMs ? Date.now() + timeBudgetMs : 0;
+    searchNodes = 0;
+    searchAborted = false;
+
     let bestM = moves[0], bestS = -Infinity, alpha = -Infinity;
     for (const m of moves) {
-      // 루트에서도 알파를 갱신해 가지치기 효율을 높인다 (beta는 열린 창)
-      const sc = -negamax(Chess.makeMove(s, m), depth - 1, -Infinity, -alpha, -sign, useQ);
+      const ns = Chess.makeMove(s, m);
+      const seen = repMap ? (repMap[Chess.posKey(ns)] || 0) : 0;
+      let sc;
+      if (seen >= 2) {
+        // 3회 반복 즉시 무승부
+        sc = 0;
+      } else {
+        sc = -negamax(ns, depth - 1, -Infinity, -alpha, -sign, useQ, qDepth);
+        if (searchAborted) {
+          // 시간이 다 됐으면 아직 확정하지 않은 수는 버리고, 남은 후보 중 정적 평가로 안전하게 마무리한다
+          if (bestS === -Infinity) { bestS = evaluateWhite(ns, true) * sign; bestM = m; }
+          break;
+        }
+        if (seen === 1 && sc > -80) sc -= 65; // 유리/대등할 때 불필요한 왕복 억제
+      }
       if (sc > bestS) { bestS = sc; bestM = m; }
       if (sc > alpha) alpha = sc;
     }
+    if (bestS === -Infinity) {
+      // 첫 수부터 시간 초과로 끊긴 경우 — 정적 평가로 후보를 골라 둘 수를 보장한다
+      for (const m of moves) {
+        const sc2 = evaluateWhite(Chess.makeMove(s, m), true) * sign;
+        if (sc2 > bestS) { bestS = sc2; bestM = m; }
+      }
+    }
+    searchDeadline = 0;
     return { move: bestM, scoreWhite: bestS * sign };
   }
 
   // 같은 기준(negamax 탐색)으로 국면을 백 관점 점수로 평가한다 — 복기 분석용
   function evalWhiteSearch(s, depth = 2, useQ = false) {
+    searchDeadline = 0;
+    searchAborted = false;
     const sign = s.turn === 'w' ? 1 : -1;
-    return negamax(s, depth, -Infinity, Infinity, sign, useQ) * sign;
+    return negamax(s, depth, -Infinity, Infinity, sign, useQ, 2) * sign;
   }
 
-  // 8단계 난이도 정책 — 약한 단계일수록 점수 차이에 둔감하게 두어 실수를 만든다.
-  const POLICIES = {
-    1: { mode: 'random', cap: 0.22 },
-    2: { depth: 1, useQ: false, temp: 900 },
-    3: { depth: 1, useQ: false, temp: 380 },
-    4: { depth: 1, useQ: true, temp: 180 },
-    5: { depth: 2, useQ: false, temp: 110 },
-    6: { depth: 2, useQ: true, temp: 60 },
-    7: { depth: 2, useQ: true, temp: 20 },
-    8: { depth: 3, useQ: true, temp: 0 }
-  };
-
-  function scoredMoves(s, depth, useQ) {
-    const moves = order(Chess.legalMoves(s, s.turn), s);
-    const sign = s.turn === 'w' ? 1 : -1;
-    // negamax 반환값을 한 번만 뒤집는다: sc가 클수록 '지금 둘 차례인 쪽'에게 좋은 수
-    return moves.map(m => ({
-      m,
-      sc: -negamax(Chess.makeMove(s, m), depth - 1, -Infinity, Infinity, -sign, useQ)
-    }));
+  function buildRepMap(repList) {
+    const map = Object.create(null);
+    if (!Array.isArray(repList)) return map;
+    for (const k of repList) map[k] = (map[k] || 0) + 1;
+    return map;
   }
 
-  function pickWeighted(scored, temp) {
-    if (!scored.length) return null;
+  function countPieces(s) {
+    let n = 0;
+    for (let r = 0; r < 8; r++) for (let c = 0; c < 8; c++) if (s.board[r][c]) n++;
+    return n;
+  }
+
+  function scoredMoves(s, depth, useQ, qDepth = 2, repMap = null, margin = 0, timeBudgetMs = 850, subset = null) {
+    const moves = order(subset ? subset.slice() : Chess.legalMoves(s, s.turn), s);
+    const sign = s.turn === 'w' ? 1 : -1;
+    searchDeadline = timeBudgetMs ? Date.now() + timeBudgetMs : 0;
+    searchNodes = 0;
+    searchAborted = false;
+
+    const out = [];
     let top = -Infinity;
-    for (const x of scored) if (x.sc > top) top = x.sc;
-    if (!temp) {
-      let best = scored[0];
-      for (const x of scored) if (x.sc > best.sc) best = x;
-      return best.m;
+    for (const m of moves) {
+      const ns = Chess.makeMove(s, m);
+      const seen = repMap ? (repMap[Chess.posKey(ns)] || 0) : 0;
+      let sc;
+      if (seen >= 2) {
+        sc = 0;
+      } else {
+        // depth >= 3일 때 margin이 있으면 상위 후보 밖의 나쁜 수는 빠르게 가지치기
+        const cutBeta = (margin > 0 && top > -Infinity) ? -(top - margin) : Infinity;
+        sc = -negamax(ns, depth - 1, -Infinity, cutBeta, -sign, useQ, qDepth);
+        if (searchAborted) {
+          if (!out.length) out.push({ m, sc: evaluateWhite(ns, true) * sign, ns, seen });
+          break;
+        }
+        if (seen === 1 && sc > -80) sc -= 65;
+      }
+      if (sc > top) top = sc;
+      out.push({ m, sc, ns, seen });
     }
-    const ws = scored.map(x => Math.exp((x.sc - top) / temp));
+    searchDeadline = 0;
+    out.sort((a, b) => b.sc - a.sc);
+    return out;
+  }
+
+  function pickSoftmax(list, temp) {
+    if (!list.length) return null;
+    if (!temp || list.length === 1) return list[0].m;
+    const top = list[0].sc;
+    const ws = list.map(x => Math.exp((x.sc - top) / temp));
     const sum = ws.reduce((a, b) => a + b, 0);
     let r = Math.random() * sum;
-    for (let i = 0; i < scored.length; i++) {
+    for (let i = 0; i < list.length; i++) {
       r -= ws[i];
-      if (r <= 0) return scored[i].m;
+      if (r <= 0) return list[i].m;
     }
-    return scored[scored.length - 1].m;
+    return list[list.length - 1].m;
   }
 
-  function bossMove(s, level) {
+  function randOf(arr) { return arr[Math.floor(Math.random() * arr.length)]; }
+
+  // 상급·마왕 초반 다양성 오프닝(1수 응수)
+  function openingBookMove(s, moves) {
+    if (s.fullmove !== 1 || s.turn !== 'b') return null;
+    const find = (fr, fc, tr, tc) => moves.find(m => m.from.r === fr && m.from.c === fc && m.to.r === tr && m.to.c === tc);
+    let opts = [];
+    if (s.board[4][4]?.color === 'w' && s.board[4][4].type === 'p') {
+      // 1. e4 -> e5, c5, e6, c6
+      opts = [find(1,4,3,4), find(1,2,3,2), find(1,4,2,4), find(1,2,2,2)];
+    } else if (s.board[4][3]?.color === 'w' && s.board[4][3].type === 'p') {
+      // 1. d4 -> d5, Nf6, e6
+      opts = [find(1,3,3,3), find(0,6,2,5), find(1,4,2,4)];
+    } else if (s.board[4][2]?.color === 'w' && s.board[4][2].type === 'p') {
+      // 1. c4 -> e5, Nf6, c5
+      opts = [find(1,4,3,4), find(0,6,2,5), find(1,2,3,2)];
+    } else if (s.board[5][5]?.color === 'w' && s.board[5][5].type === 'n') {
+      // 1. Nf3 -> d5, Nf6
+      opts = [find(1,3,3,3), find(0,6,2,5)];
+    }
+    opts = opts.filter(Boolean);
+    return opts.length ? randOf(opts) : null;
+  }
+
+  // 학습 단계형 8레벨 AI — 탐색 깊이가 아니라 "인지 능력과 실수 유형"을 단계별로 설계
+  function bossMove(s, level, repList = []) {
     const lv = Math.max(1, Math.min(8, Math.round(Number(level) || 1)));
     const moves = Chess.legalMoves(s, 'b');
     if (!moves.length) return null;
-    const p = POLICIES[lv];
-    if (p.mode === 'random') {
-      const caps = moves.filter(m => m.capture);
-      if (caps.length && Math.random() < p.cap) return caps[Math.floor(Math.random() * caps.length)];
-      return moves[Math.floor(Math.random() * moves.length)];
+    if (moves.length === 1) return moves[0];
+    const repMap = buildRepMap(repList);
+
+    // 3회 반복 즉시 무승부를 피하는 풀 (초반·유리할 때 헛왕복 방지)
+    const nonRep = moves.filter(m => (repMap[Chess.posKey(Chess.makeMove(s, m))] || 0) < 2);
+    const pool = nonRep.length ? nonRep : moves;
+
+    // 1수 메이트는 Lv.4부터 반드시 마무리한다 — 시간 예산이 짧아도 탐색 전에 확정해 놓는다
+    if (lv >= 4) {
+      const mateNow = pool.find(m => Chess.status(Chess.makeMove(s, m)) === 'checkmate');
+      if (mateNow) return mateNow;
     }
-    // temp 0(최고 난이도)이면 확률 가중치 없이 최선수를 바로 고른다 — scoredMoves 전체 탐색을 아낀다
-    if (!p.temp) {
-      const best = bestMove(s, p.depth, p.useQ);
-      return best ? best.move : null;
+
+    // Lv.4부터는 '상대의 1수 메이트를 허용하는 수'를 미리 걸러낸다.
+    // 시간 예산으로 탐색이 끊겨도 메이트를 내주는 수를 고르지 않도록, 가벼운 2수 전수 스캔으로 먼저 확인한다.
+    let scanBase = pool;
+    if (lv >= 4) {
+      const quick = scoredMoves(s, 2, false, 0, repMap, 0, 0);
+      const safeMoves = quick.filter(x => x.sc > -70000).map(x => x.m);
+      if (safeMoves.length) scanBase = safeMoves;
     }
-    return pickWeighted(scoredMoves(s, p.depth, p.useQ), p.temp);
+
+    // Lv.1 입문 (7세 시작): 규칙 익히기 · 공짜 말 내어주기 · 전진 위주 진행
+    if (lv === 1) {
+      const nonMate = pool.filter(m => Chess.status(Chess.makeMove(s, m)) !== 'checkmate');
+      const base = (nonMate.length && Math.random() < 0.85) ? nonMate : pool;
+      const caps = base.filter(m => m.capture);
+      if (caps.length && Math.random() < 0.28) return randOf(caps);
+      // 뒤로 숨기만 하지 않고 앞으로 나오게 유도 (아이가 잡을 목표물 제공)
+      const forward = base.filter(m => m.to.r > m.from.r);
+      const pickPool = (forward.length && Math.random() < 0.72) ? forward : base;
+      return randOf(pickPool);
+    }
+
+    // Lv.2 새싹 (7세 초입): 아이가 내놓은 공짜 말 65% 포획 + 가끔 지켜지지 않는 칸에 말을 두어 사냥 연습 제공
+    if (lv === 2) {
+      const freeCaps = pool.filter(m => {
+        if (!m.capture) return false;
+        const att = s.board[m.from.r][m.from.c];
+        const defended = Chess.isAttacked(Chess.makeMove(s, m), m.to.r, m.to.c, 'w');
+        return !defended || VAL[m.capture] >= VAL[att.type];
+      });
+      if (freeCaps.length && Math.random() < 0.65) {
+        freeCaps.sort((a, b) => VAL[b.capture] - VAL[a.capture]);
+        return freeCaps[0];
+      }
+      const scored = scoredMoves(s, 1, false, 1, repMap, 0, 500);
+      // 42% 확률로 퀸 자폭만 피하면서 느슨한(공격받는) 수를 둬서 아이에게 "공짜 말 찾기" 기회 제공
+      if (Math.random() < 0.42) {
+        const loose = scored.filter(x => {
+          const p = s.board[x.m.from.r][x.m.from.c];
+          const attacked = Chess.isAttacked(x.ns, x.m.to.r, x.m.to.c, 'w');
+          return attacked && p.type !== 'q' && p.type !== 'k';
+        });
+        if (loose.length) return randOf(loose.slice(0, Math.min(6, loose.length))).m;
+      }
+      const topHalf = scored.slice(0, Math.max(2, Math.ceil(scored.length * 0.4)));
+      return randOf(topHalf).m;
+    }
+
+    // Lv.3 초급 (7세 적응): 1수+되잡기 인식 (기물 점수 비교 · 바보 같은 퀸 자폭 방지) + 폰/마이너 실수 허용
+    if (lv === 3) {
+      const scored = scoredMoves(s, 1, true, 2, repMap, 0, 550);
+      const top = scored[0].sc;
+      // 65%는 상위 안정 수, 35%는 120~340점 손해 구간(폰·나이트·비숍 실수 수준)에서 선택
+      if (Math.random() < 0.65) {
+        const good = scored.filter(x => top - x.sc <= 100);
+        return pickSoftmax(good, 55);
+      }
+      const slip = scored.filter(x => top - x.sc >= 110 && top - x.sc <= 340);
+      if (slip.length) return randOf(slip).m;
+      const ok = scored.filter(x => top - x.sc <= 360);
+      return randOf(ok.length ? ok : scored.slice(0, 3)).m;
+    }
+
+    // Lv.4 초중급 (7세 우수·초1): 2수 탐색으로 1수 메이트 공격/방어 + 기본 전개 · 2수 전술에는 가끔 걸림
+    if (lv === 4) {
+      const scored = scoredMoves(s, 2, true, 2, repMap, 0, 650, scanBase);
+      const top = scored[0].sc;
+      // 1수 메이트 찬스면 즉시 마무리
+      if (top >= 80000) return scored[0].m;
+      // 1수 메이트 당하는 수(-80000 이하)는 제외
+      const safe = scored.filter(x => x.sc > -70000);
+      const base = safe.length ? safe : scored;
+      if (Math.random() < 0.75) {
+        const good = base.filter(x => top - x.sc <= 70);
+        return pickSoftmax(good.length ? good : base.slice(0, 2), 38);
+      }
+      const slip = base.filter(x => top - x.sc >= 75 && top - x.sc <= 210);
+      if (slip.length) return randOf(slip).m;
+      return pickSoftmax(base.slice(0, Math.min(4, base.length)), 75);
+    }
+
+    // Lv.5 중급 (초등 저학년): 2수+되잡기(qDepth 3) ON — 포크·핀 실전 전술 구사, 가벼운 실수만 20%
+    if (lv === 5) {
+      const scored = scoredMoves(s, 2, true, 3, repMap, 0, 700, scanBase);
+      const top = scored[0].sc;
+      if (top >= 80000) return scored[0].m;
+      const safe = scored.filter(x => x.sc > -70000);
+      const base = safe.length ? safe : scored;
+      if (Math.random() < 0.80) {
+        const good = base.filter(x => top - x.sc <= 45);
+        return pickSoftmax(good.length ? good : base.slice(0, 2), 25);
+      }
+      const slip = base.filter(x => top - x.sc >= 50 && top - x.sc <= 130);
+      if (slip.length) return randOf(slip).m;
+      return pickSoftmax(base.slice(0, Math.min(3, base.length)), 45);
+    }
+
+    // Lv.6 중상급 (초등 고학년): 2수 정밀 + 깊은 되잡기(qDepth 4) · 공짜 기물 절대 안 줌
+    if (lv === 6) {
+      const scored = scoredMoves(s, 2, true, 4, repMap, 0, 750, scanBase);
+      const top = scored[0].sc;
+      if (top >= 80000) return scored[0].m;
+      const cands = scored.filter(x => top - x.sc <= 85 && x.sc > -70000);
+      return pickSoftmax(cands.length ? cands : scored.slice(0, 2), 30);
+    }
+
+    // Lv.7 상급 (아빠 연습용): 오프닝 다양성 + 3수 앞 수읽기(margin 가지치기)
+    if (lv === 7) {
+      const book = openingBookMove(s, moves);
+      if (book) return book;
+      const scored = scoredMoves(s, 3, true, 3, repMap, 75, 900, scanBase);
+      const top = scored[0].sc;
+      if (top >= 80000) return scored[0].m;
+      const cands = scored.filter(x => top - x.sc <= 45 && x.sc > -70000);
+      return pickSoftmax(cands.length ? cands : scored.slice(0, 1), 18);
+    }
+
+    // Lv.8 마왕 (진검승부): 오프닝 다양성 + 3수(엔드게임 10기물 이하 4수 자동 확장) + 실수 0%
+    const book = openingBookMove(s, moves);
+    if (book) return book;
+    const depth = countPieces(s) <= 10 ? 4 : 3;
+    const best = bestMove(s, depth, true, 4, repMap, 1100);
+    return best ? best.move : moves[0];
   }
 
   function explainTactic(sBefore, m) {
@@ -4214,7 +4563,7 @@ const App = (() => {
     if (range && range.value !== String(lv)) range.value = String(lv);
     if (desc) desc.textContent = hide
       ? '2인 대결 중에는 AI 난이도가 없어요.'
-      : `Lv.${lv} ${info.name} (~${info.elo}) · ${info.desc}`;
+      : `Lv.${lv} ${info.name} (${info.tag}) · ${info.desc}`;
   }
 
   // 현재 대국의 난이도를 바꾸고 지역 난이도로도 저장한다
@@ -4230,7 +4579,7 @@ const App = (() => {
     syncLevelControls();
     if (isModalOpen('modal-map')) refreshMap();
     if (mode === 'battle') updateBattleUI();
-    if (opts.silent !== true) toast(`🎚️ 난이도를 Lv.${n} ${info.name} (~${info.elo})으로 바꿨어요!`);
+    if (opts.silent !== true) toast(`🎚️ 난이도를 Lv.${n} ${info.name} (${info.tag})으로 바꿨어요!`);
     return n;
   }
 
@@ -4267,41 +4616,57 @@ const App = (() => {
       else scoreB += pts[p.type];
     }
 
-    const capUs = [], capThem = [];
+    const capUsCnt = { q: 0, r: 0, b: 0, n: 0, p: 0 };
+    const capThemCnt = { q: 0, r: 0, b: 0, n: 0, p: 0 };
+    let capUsTotal = 0, capThemTotal = 0;
     history.forEach(h => {
       const m = h.move;
       if (!m || !(m.capture || m.isEP)) return;
       const victim = m.capture || 'p';
-      if (victim === 'k') return;
-      if (h.color === 'w') capUs.push(victim);
-      else capThem.push(victim);
+      if (victim === 'k' || capUsCnt[victim] === undefined) return;
+      if (h.color === 'w') { capUsCnt[victim]++; capUsTotal++; }
+      else { capThemCnt[victim]++; capThemTotal++; }
     });
-    const order = { q: 0, r: 1, b: 2, n: 3, p: 4 };
-    const byValue = (a, b) => order[a] - order[b];
-    capUs.sort(byValue);
-    capThem.sort(byValue);
+
+    // 같은 기물(퀸·룩·비숍·나이트·폰)을 위아래 같은 칸에 고정 정렬해 한눈에 비교
+    const SLOTS = ['q', 'r', 'b', 'n', 'p'];
+    const renderCapSlots = (pieceColor, myMap, oppMap, side) => SLOTS.map(t => {
+      const n = myMap[t];
+      const o = oppMap[t];
+      let cls = 'cap-slot';
+      if (n === 0) cls += ' empty';
+      else if (n > o) cls += (side === 'us' ? ' lead-us' : ' lead-them');
+      else if (n === o) cls += ' even';
+
+      const body = n === 0
+        ? pieceSVG(pieceColor, t, 'cap-mini cap-ghost')
+        : `<div class="cap-stack">${Array.from({ length: Math.min(n, 3) }, () => pieceSVG(pieceColor, t, 'cap-mini')).join('')}</div>` +
+          (n >= 2 ? `<span class="cap-cnt">×${n}</span>` : '');
+      const tip = `${PIECE_KR[t]} (${pts[t]}점) · ${n}개`;
+      return `<div class="${cls}" title="${tip}">${body}</div>`;
+    }).join('');
 
     const capUsEl = document.getElementById('cap-by-white');
     if (capUsEl) {
-      capUsEl.innerHTML = capUs.map(t => pieceSVG('b', t, 'cap-mini')).join('');
-      capUsEl.title = `내가 잡은 적 기물 ${capUs.length}개`;
+      capUsEl.innerHTML = renderCapSlots('b', capUsCnt, capThemCnt, 'us');
+      capUsEl.title = `내가 잡은 적 기물 ${capUsTotal}개 (퀸·룩·비숍·나이트·폰 순)`;
     }
     const capThemEl = document.getElementById('cap-by-black');
     if (capThemEl) {
-      capThemEl.innerHTML = capThem.map(t => pieceSVG('w', t, 'cap-mini')).join('');
-      capThemEl.title = `상대가 잡은 우리 기물 ${capThem.length}개`;
+      capThemEl.innerHTML = renderCapSlots('w', capThemCnt, capUsCnt, 'them');
+      capThemEl.title = `상대가 잡은 우리 기물 ${capThemTotal}개 (퀸·룩·비숍·나이트·폰 순)`;
     }
     const usNum = document.getElementById('cap-us-count');
-    if (usNum) usNum.textContent = String(capUs.length);
+    if (usNum) usNum.textContent = String(capUsTotal);
     const themNum = document.getElementById('cap-them-count');
-    if (themNum) themNum.textContent = String(capThem.length);
+    if (themNum) themNum.textContent = String(capThemTotal);
 
     const diff = scoreW - scoreB;
     const adv = document.getElementById('mat-adv');
     adv.textContent = diff > 0 ? `+${diff} 우세` : diff < 0 ? `${diff} 열세` : '동점';
     adv.classList.toggle('neg', diff < 0);
 
-    // 말별 점수 현황 (♟1 ♞3 ♝3 ♜5 ♛9 · 남은 수)
+    // 말별 점수 현황 (위 잡힌 기물과 동일한 ♛9 ♜5 ♝3 ♞3 ♟1 열 정렬 · 남은 수)
     const scoreLine = document.getElementById('score-line');
     if (scoreLine) {
       scoreLine.innerHTML = `우리 <b class="us">${scoreW}</b> : <b class="them">${scoreB}</b> 적`;
@@ -4309,9 +4674,9 @@ const App = (() => {
     }
     const matRow = document.getElementById('mat-row');
     if (matRow) {
-      const glyph = { p: '♟', n: '♞', b: '♝', r: '♜', q: '♛' };
-      matRow.innerHTML = ['p', 'n', 'b', 'r', 'q'].map(t =>
-        `<span class="mat-chip ${curW[t] ? '' : 'empty'}" title="${PIECE_KR[t]} ${pts[t]}점 · 남은 ${curW[t]}개">` +
+      const glyph = { q: '♛', r: '♜', b: '♝', n: '♞', p: '♟' };
+      matRow.innerHTML = SLOTS.map(t =>
+        `<span class="mat-chip ${curW[t] ? '' : 'empty'}" title="${PIECE_KR[t]} ${pts[t]}점 · 보드에 남은 우리 기물 ${curW[t]}개">` +
         `<span class="mc-p">${glyph[t]}</span><span class="mc-v">${pts[t]}</span>` +
         `<span class="mc-n">×${curW[t]}</span></span>`
       ).join('');
@@ -4551,6 +4916,7 @@ const App = (() => {
         SFX.move();
       }
       if (st !== 'playing') { handleGameEnd(st, before.turn); return; }
+      if (repCount() === 2) toast('🔁 같은 모양이 2번 나왔어요! 한 번 더 반복되면 무승부가 돼요.');
       if (!passAndPlay && state.turn === 'b') scheduleAI();
     };
 
@@ -4572,7 +4938,7 @@ const App = (() => {
         updateBattleUI();
         return;
       }
-      const aiM = AI.bossMove(state, Store.levelOf(ch));
+      const aiM = AI.bossMove(state, Store.levelOf(ch), repKeys);
       aiBusy = false;
       if (!aiM) { updateBattleUI(); return; }
       commitMove(aiM, { ms: 365, ai: true });
@@ -4585,7 +4951,7 @@ const App = (() => {
       if (state.turn === 'b') return passAndPlay ? '백 승' : '승';
       return passAndPlay ? '흑 승' : '패';
     }
-    if (st === 'stalemate' || st === 'draw') return '무';
+    if (st === 'stalemate' || st.startsWith('draw')) return '무';
     return '진행중';
   }
 
@@ -4771,6 +5137,34 @@ const App = (() => {
       document.getElementById('end-emoji').textContent = '💪';
       document.getElementById('end-title').textContent = passAndPlay ? '흑 팀 승리!' : '멋진 도전이었어요!';
       document.getElementById('end-desc').textContent = '이번엔 상대가 강했네요! 복기 스튜디오에서 결정적 순간을 함께 보면 다음엔 꼭 이길 수 있어요!';
+    } else if (st === 'stalemate') {
+      document.getElementById('end-emoji').textContent = '😲';
+      document.getElementById('end-title').textContent = '앗! 스테일메이트 무승부!';
+      if (passAndPlay) {
+        document.getElementById('end-desc').textContent =
+          `${state.turn === 'w' ? '백' : '흑'} 팀이 체크 상태는 아닌데 움직일 수 있는 수가 하나도 없어서 규칙상 무승부가 되었어요!`;
+      } else if (state.turn === 'b') {
+        document.getElementById('end-desc').textContent =
+          '상대 킹이 체크는 아닌데 갈 곳이 하나도 없어서 무승부가 되었어요! 다음엔 상대 킹을 가둘 때 꼭 "체크"를 걸면서 마무리해 봐요!';
+      } else {
+        document.getElementById('end-desc').textContent =
+          '우리 킹이 체크는 아닌데 움직일 수 있는 수가 하나도 없어서 무승부로 살아남았어요! 끝까지 포기하지 않은 멋진 수비였어요!';
+      }
+    } else if (st === 'draw_repetition') {
+      document.getElementById('end-emoji').textContent = '🔁';
+      document.getElementById('end-title').textContent = '3회 반복 무승부!';
+      document.getElementById('end-desc').textContent =
+        '체스판에 똑같은 모양이 3번 반복되어 규칙에 따라 무승부가 되었어요. 이기고 있을 때는 같은 자리를 왔다 갔다 하지 말고 새로운 공격을 만들어 봐요!';
+    } else if (st === 'draw_insufficient') {
+      document.getElementById('end-emoji').textContent = '⚖️';
+      document.getElementById('end-title').textContent = '기물 부족 무승부!';
+      document.getElementById('end-desc').textContent =
+        '보드에 남은 기물만으로는 어느 쪽도 체크메이트를 만들 수 없어서 무승부가 되었어요!';
+    } else if (st === 'draw_50move') {
+      document.getElementById('end-emoji').textContent = '⏳';
+      document.getElementById('end-title').textContent = '50수 규칙 무승부!';
+      document.getElementById('end-desc').textContent =
+        '50턴 동안 폰이 움직이거나 잡힌 기물이 하나도 없어서 규칙에 따라 무승부가 되었어요!';
     } else {
       document.getElementById('end-emoji').textContent = '🤝';
       document.getElementById('end-title').textContent = '팽팽한 무승부!';
@@ -4799,7 +5193,7 @@ const App = (() => {
   // 훈련소·복기에서 돌아왔을 때 흑 차례가 비어 있으면 AI를 다시 부른다
   function resumeAIifNeeded() {
     if (mode !== 'battle' || passAndPlay || aiBusy) return;
-    if (state.turn !== 'b' || Chess.status(state) !== 'playing') return;
+    if (state.turn !== 'b' || Chess.status(state, repCount()) !== 'playing') return;
     scheduleAI();
   }
 
@@ -5109,7 +5503,7 @@ const App = (() => {
       `<div class="rc-zone">${ch.region} · ${ch.area}</div>` +
       `<div class="rc-sub">${ch.sub}</div>` +
       '</div></div>' +
-      `<div class="rc-diff"><span class="lv-badge t-${lvTier(lv)}">Lv.${lv} ${info.name}</span> <span class="lv-elo">(~${info.elo})</span></div>` +
+      `<div class="rc-diff"><span class="lv-badge t-${lvTier(lv)}">Lv.${lv} ${info.name}</span> <span class="lv-elo">${info.tag}</span></div>` +
       `<div class="lv-bar t-${lvTier(lv)}">${bars}</div>` +
       `<div class="rc-desc">${info.desc}</div>` +
       `<div class="rc-state ${done ? 'done' : ''}">${done ? '✦ 정복 완료' : '✧ 아직 미정복'}</div>` +
@@ -5130,6 +5524,42 @@ const App = (() => {
     el.querySelectorAll('.rl-item').forEach(b => b.addEventListener('click', () => selectRegion(+b.dataset.idx, true)));
   }
 
+  // 👑 17개 지역 난이도를 한 번에 같은 레벨로 맞춘다 (Store + 시트 진행도)
+  function applyBulkLevel(value) {
+    const lv = Math.max(1, Math.min(8, Math.round(Number(value) || 1)));
+    const info = lvInfo(lv);
+    CHAPTERS.forEach(ch => Store.setLevel(ch.id, lv));
+    pushProgress();
+    if (mode === 'battle') { syncLevelControls(); updateBattleUI(); }
+    refreshMap();
+    toast(`👑 17개 지역 난이도를 모두 Lv.${lv} ${info.name} (${info.tag})로 바꿨어요!`);
+    return lv;
+  }
+
+  // 17개 지역을 각 지역 기본 난이도로 되돌린다
+  function resetBulkLevels() {
+    Store.resetLevels();
+    pushProgress();
+    if (mode === 'battle') { syncLevelControls(); updateBattleUI(); }
+    refreshMap();
+    toast('🔄 17개 지역 난이도를 각 지역 기본값으로 되돌렸어요.');
+  }
+
+  // 관리자 일괄 설정 바의 표시 상태·선택값을 맞춘다
+  function syncBulkBar() {
+    const bar = document.getElementById('admin-bulk');
+    if (!bar) return;
+    bar.classList.toggle('show', adminOn);
+    const sel = document.getElementById('ad-bulk-level');
+    if (sel) {
+      if (!sel.options.length) {
+        sel.innerHTML = LEVELS.map(l => `<option value="${l.lv}">Lv.${l.lv} ${l.name} · ${l.tag}</option>`).join('');
+      }
+      const cur = Store.levelOf(CHAPTERS[0]);
+      if ([...sel.options].some(o => +o.value === cur)) sel.value = String(cur);
+    }
+  }
+
   function renderAdminPanel() {
     const cleared = clearedIds();
     const el = document.getElementById('admin-panel');
@@ -5143,7 +5573,7 @@ const App = (() => {
       return '<div class="ad-row">' +
         `<span class="ad-name">${idx + 1}. ${ch.region}</span>` +
         `<select data-idx="${idx}" aria-label="${ch.region} 난이도">` +
-        LEVELS.map(l => `<option value="${l.lv}" ${l.lv === lv ? 'selected' : ''}>Lv.${l.lv} ${l.name} ~${l.elo}</option>`).join('') +
+        LEVELS.map(l => `<option value="${l.lv}" ${l.lv === lv ? 'selected' : ''}>Lv.${l.lv} ${l.name} · ${l.tag}</option>`).join('') +
         '</select>' +
         `<button class="ad-clear ${done ? 'on' : ''}" data-idx="${idx}" title="정복 표시 전환">${done ? '✦' : '✧'}</button>` +
         '</div>';
@@ -5156,7 +5586,7 @@ const App = (() => {
       pushProgress();
       const info = lvInfo(lv);
       refreshMap();
-      toast(`👑 ${CHAPTERS[idx].region} 난이도 → Lv.${lv} ${info.name} (~${info.elo})`);
+      toast(`👑 ${CHAPTERS[idx].region} 난이도 → Lv.${lv} ${info.name} (${info.tag})`);
     }));
     el.querySelectorAll('.ad-clear').forEach(b => b.addEventListener('click', () => {
       const idx = +b.dataset.idx;
@@ -5176,12 +5606,7 @@ const App = (() => {
       toast('🧹 정복 표시를 모두 지웠어요.');
     });
     const rl = el.querySelector('[data-act="reset-lv"]');
-    if (rl) rl.addEventListener('click', () => {
-      Store.resetLevels();
-      pushProgress();
-      refreshMap();
-      toast('🔄 모든 지역 난이도를 기본값으로 되돌렸어요.');
-    });
+    if (rl) rl.addEventListener('click', resetBulkLevels);
   }
 
   function refreshMap() {
@@ -5199,9 +5624,12 @@ const App = (() => {
     document.getElementById('btn-admin').classList.toggle('on', adminOn);
     document.getElementById('btn-admin').setAttribute('aria-pressed', adminOn ? 'true' : 'false');
     document.getElementById('admin-note').classList.toggle('show', adminOn);
+    syncBulkBar();
 
     const list = document.getElementById('region-list');
     const panel = document.getElementById('admin-panel');
+    // 목록은 항상 최신 난이도로 다시 그려 둔다(관리자 모드에서 숨겨져 있어도 되돌릴 때 바로 반영)
+    renderRegionList(mapSel);
     if (adminOn) {
       list.style.display = 'none';
       panel.style.display = 'flex';
@@ -5209,7 +5637,6 @@ const App = (() => {
     } else {
       list.style.display = 'flex';
       panel.style.display = 'none';
-      renderRegionList(mapSel);
     }
   }
 
@@ -5271,7 +5698,7 @@ const App = (() => {
     const ch = CHAPTERS[storyIdx];
     const lv = Store.levelOf(ch);
     const info = lvInfo(lv);
-    document.getElementById('story-level').textContent = `Lv.${lv} ${info.name} (~${info.elo}) · ${info.desc}`;
+    document.getElementById('story-level').textContent = `Lv.${lv} ${info.name} (${info.tag}) · ${info.desc}`;
     const sel = document.getElementById('story-lv-select');
     if (sel) {
       if (!sel.options.length) sel.innerHTML = LEVELS.map(l => `<option value="${l.lv}">Lv.${l.lv} ${l.name}</option>`).join('');
@@ -5294,7 +5721,7 @@ const App = (() => {
       Store.setLevel(ch.id, lv);
       pushProgress();
       const info = lvInfo(lv);
-      toast(`🎚️ ${ch.region} 난이도를 Lv.${lv} ${info.name}(~${info.elo})으로 저장했어요!`);
+      toast(`🎚️ ${ch.region} 난이도를 Lv.${lv} ${info.name}(${info.tag})으로 저장했어요!`);
     }
     renderStoryLevel();
     return lv;
@@ -5702,7 +6129,7 @@ const App = (() => {
     lvRange.addEventListener('input', () => {
       const n = Math.max(1, Math.min(8, +lvRange.value));
       const info = lvInfo(n);
-      document.getElementById('set-lv-desc').textContent = `Lv.${n} ${info.name} (~${info.elo}) · ${info.desc}`;
+      document.getElementById('set-lv-desc').textContent = `Lv.${n} ${info.name} (${info.tag}) · ${info.desc}`;
     });
     lvRange.addEventListener('change', () => setBattleLevel(+lvRange.value));
 
@@ -5752,6 +6179,10 @@ const App = (() => {
 
     // 🗺️ 정복 지도 관리자 모드 & 지역 연결
     document.getElementById('btn-admin').addEventListener('click', toggleAdmin);
+    document.getElementById('ad-bulk-apply').addEventListener('click', () => {
+      applyBulkLevel(document.getElementById('ad-bulk-level').value);
+    });
+    document.getElementById('ad-bulk-reset').addEventListener('click', resetBulkLevels);
     document.getElementById('btn-sheet-link').addEventListener('click', openLinkHelp);
 
     document.getElementById('btn-shield').addEventListener('click', () => {
