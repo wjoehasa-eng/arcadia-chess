@@ -7,6 +7,7 @@
 <meta name="description" content="아빠와 아이가 함께 두는 체스 모험 — 원정 지도, 필살기 훈련소, 결정적 순간 복기.">
 <meta name="theme-color" content="#0b1120">
 <meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="아르카디아 체스">
 <link rel="manifest" href="manifest.webmanifest">
@@ -832,6 +833,24 @@
   }
   .modal-bg.open { display: flex; }
 
+  /* 수호 방패는 보드의 주황(내 수)·빨강(상대 위협) 화살표를 함께 봐야 하므로
+     배경을 흐리지 않고 보드를 가리지 않게 비켜 앉는다 */
+  #modal-shield {
+    background: rgba(5, 10, 22, 0.28);
+    backdrop-filter: none;
+    align-items: flex-end;
+    padding-bottom: 18px;
+  }
+  @media (min-width: 980px) {
+    #modal-shield {
+      align-items: center;
+      justify-content: flex-end;
+      padding-right: 20px;
+      padding-left: 0;
+    }
+    #modal-shield .modal-box { max-width: 330px; padding: 16px; }
+  }
+
   .modal-box {
     background: linear-gradient(160deg, #162238, #0f172a);
     border: 1px solid rgba(245, 158, 11, 0.35);
@@ -915,7 +934,7 @@
     padding: 6px;
   }
   .map-canvas svg {
-    width: min(100%, calc(62dvh * 320 / 402));
+    width: min(100%, calc(62dvh * 240 / 280));
     height: auto;
     display: block;
   }
@@ -1836,7 +1855,7 @@
 
     <div class="map-body">
       <div class="map-canvas">
-        <svg id="korea-map" viewBox="0 0 320 402" aria-label="대한민국 17개 시·도 정복 지도"></svg>
+        <svg id="korea-map" viewBox="55 62 240 280" aria-label="대한민국 17개 시·도 정복 지도"></svg>
       </div>
       <div class="map-side">
         <div class="region-card" id="region-card"></div>
@@ -2064,6 +2083,7 @@ const SFX = (() => {
    - 백(별빛 원정대): 아이보리 + 로열 골드 + 스카이 포인트
    - 흑(그림자 군단): 옵시디언 네이비 + 크림슨 + 바이올렛 포인트
    ============================================================================ */
+let svgUid = 0;
 function pieceSVG(color, type, cls = 'piece-svg') {
   const isW = color === 'w';
   const P = isW ? {
@@ -2073,7 +2093,7 @@ function pieceSVG(color, type, cls = 'piece-svg') {
     body: '#243149', body2: '#131c2b', shade: '#060b14',
     line: '#b6c7e0', trim: '#f43f5e', gem: '#a855f7', eye: '#ff4d6d', glow: '#f43f5e', sw: '2'
   };
-  const uid = Math.random().toString(36).slice(2, 7);
+  const uid = ++svgUid;
   const cp = `pc_${color}_${type}_${uid}`;
 
   const bodyOpen = `fill="${P.body}" stroke="${P.line}" stroke-width="${P.sw}" stroke-linejoin="round" stroke-linecap="round"`;
@@ -2143,8 +2163,9 @@ function pieceSVG(color, type, cls = 'piece-svg') {
   if (!art) return '';
   const useClip = type !== 'p' && type !== 'b';
   const mainOpen = art.mainFill === 'body2' ? toneOpen : bodyOpen;
+  const krName = { p: '폰', n: '나이트', b: '비숍', r: '룩', q: '퀸', k: '킹' }[type] || type;
 
-  return `<svg class="${cls}" viewBox="0 0 45 45">
+  return `<svg class="${cls}" viewBox="0 0 45 45" role="img" data-piece="${color}${type}" aria-label="${isW ? '백' : '흑'} ${krName}">
     ${useClip ? `<defs><clipPath id="${cp}"><path d="${art.main}"/></clipPath></defs>` : ''}
     <path d="${art.main}" ${mainOpen}/>
     ${useClip ? `<rect x="22.4" y="0" width="22.6" height="45" fill="${P.shade}" opacity="0.45" clip-path="url(#${cp})"/>` : ''}
@@ -2400,28 +2421,9 @@ const CHAPTERS = [
 ];
 
 /* ============================================================================
-   3-2. 대한민국 8개 권역 정복 지도 (단순화 2D 플랫 SVG)
-   ============================================================================ */
-/* ============================================================================
-   3-2. 대한민국 8개 권역 정복 지도 (통계청 SGIS 행정구역 경계 단순화)
-   ============================================================================ */
-// 자동 생성: tools/make_korea_map.py (통계청 SGIS 2013 단순화 경계)
-/* ============================================================================
-   3-2. 대한민국 8개 권역 정복 지도 (통계청 SGIS 행정구역 경계 단순화)
-   ============================================================================ */
-// 자동 생성: tools/make_korea_map.py (통계청 SGIS 2013 단순화 경계)
-/* ============================================================================
-   3-2. 대한민국 8개 권역 정복 지도 (통계청 SGIS 행정구역 경계 단순화)
-   ============================================================================ */
-// 자동 생성: tools/make_korea_map.py (통계청 SGIS 2013 단순화 경계)
-/* ============================================================================
    3-2. 대한민국 17개 시·도 정복 지도 (통계청 SGIS 행정구역 경계 단순화)
+   - 자동 생성: tools/make_korea_map.py (통계청 SGIS 2013 단순화 경계)
    ============================================================================ */
-// 자동 생성: tools/make_korea_map.py (통계청 SGIS 2013 단순화 경계)
-/* ============================================================================
-   3-2. 대한민국 17개 시·도 정복 지도 (통계청 SGIS 행정구역 경계 단순화)
-   ============================================================================ */
-// 자동 생성: tools/make_korea_map.py (통계청 SGIS 2013 단순화 경계)
 const KR_REGIONS = {
   '서울': {
     label: [101, 113],
@@ -2504,6 +2506,8 @@ const KR_REGIONS = {
   },
   '전남': {
     label: [98, 251],
+    // 깃발은 라벨 오른쪽에 두어 광주 라벨과 겹치지 않게 한다
+    flag: [17, 5],
     paths: [
       'M76.5 268.1 L74.8 272.3 L66.9 275.0 L65.2 272.2 L71.6 266.5 L71.4 264.0 L76.5 268.1 Z',
       'M130.9 243.5 L125.2 249.8 L124.3 248.4 L123.3 248.2 L125.3 252.5 L130.4 251.1 L129.4 257.0 L125.9 256.1 L125.2 261.3 L121.7 260.5 L123.2 255.9 L120.3 250.2 L115.9 252.7 L114.8 256.7 L120.0 263.9 L115.6 264.4 L116.2 265.4 L117.2 265.8 L113.5 270.9 L104.7 266.1 L110.1 258.2 L112.6 260.4 L112.9 256.2 L109.6 255.5 L100.2 262.8 L99.5 268.9 L96.0 271.7 L92.3 269.9 L91.6 263.4 L90.7 269.6 L82.8 277.7 L80.3 275.1 L81.7 272.4 L79.4 270.7 L79.5 266.8 L72.5 263.7 L73.3 255.7 L78.5 264.0 L75.0 259.4 L76.4 255.5 L79.1 254.7 L75.7 254.3 L77.0 246.2 L75.0 248.4 L73.1 246.0 L76.5 242.1 L74.4 240.1 L71.6 243.7 L68.2 239.4 L75.1 237.1 L75.0 238.8 L74.7 239.9 L77.2 242.8 L78.8 241.7 L79.5 239.9 L73.2 233.4 L78.0 223.8 L79.0 223.7 L80.2 224.0 L82.3 229.6 L88.8 227.6 L93.7 221.0 L97.8 225.4 L101.8 222.0 L102.2 229.1 L102.8 229.1 L104.9 230.0 L109.0 228.2 L115.3 229.8 L119.8 227.1 L130.9 243.5 Z'
@@ -2717,21 +2721,81 @@ const Chess = (() => {
     return pseudo.filter(m => !inCheck(makeMove(s, m), color));
   }
 
-  function status(s) {
+  function status(s, repeatCount = 1) {
     if (legalMoves(s, s.turn).length === 0) return inCheck(s, s.turn) ? 'checkmate' : 'stalemate';
     if (s.halfmove >= 100) return 'draw';
-    let cnt = 0;
-    for (let r = 0; r < 8; r++) for (let c = 0; c < 8; c++) if (s.board[r][c]) cnt++;
-    if (cnt === 2) return 'draw';
+    if (insufficient(s)) return 'draw';
+    if (repeatCount >= 3) return 'draw';
     return 'playing';
   }
 
+  // K vs K · K+B vs K · K+N vs K — 더는 메이트가 불가능한 기물 부족 무승부
+  function insufficient(s) {
+    const minors = { w: 0, b: 0 };
+    for (let r = 0; r < 8; r++) {
+      for (let c = 0; c < 8; c++) {
+        const p = s.board[r][c];
+        if (!p || p.type === 'k') continue;
+        if (p.type === 'p' || p.type === 'r' || p.type === 'q') return false;
+        minors[p.color]++;
+        if (minors.w + minors.b > 1) return false; // K+B vs K+B 이상은 보수적으로 판정 보류
+      }
+    }
+    return true;
+  }
+
+  // 3회 동형 반복 판정용 국면 키 (기물 배치 · 차례 · 캐슬링 · 앙파상)
+  function posKey(s) {
+    const rows = [];
+    for (let r = 0; r < 8; r++) {
+      let row = '', empty = 0;
+      for (let c = 0; c < 8; c++) {
+        const p = s.board[r][c];
+        if (!p) { empty++; continue; }
+        if (empty) { row += empty; empty = 0; }
+        row += p.color === 'w' ? p.type.toUpperCase() : p.type;
+      }
+      if (empty) row += empty;
+      rows.push(row);
+    }
+    const cs = (s.castling.wK ? 'K' : '') + (s.castling.wQ ? 'Q' : '') + (s.castling.bK ? 'k' : '') + (s.castling.bQ ? 'q' : '');
+    const ep = s.ep ? sqName(s.ep.r, s.ep.c) : '-';
+    return `${rows.join('/')} ${s.turn} ${cs || '-'} ${ep}`;
+  }
+
   function notation(sBefore, m) {
-    if (m.castle === 'K') return 'O-O';
-    if (m.castle === 'Q') return 'O-O-O';
     const p = sBefore.board[m.from.r][m.from.c];
-    const sym = { p:'', n:'N', b:'B', r:'R', q:'Q', k:'K' }[p.type];
-    return `${sym}${m.capture ? 'x' : ''}${sqName(m.to.r, m.to.c)}${m.promo ? '=' + m.promo.toUpperCase() : ''}`;
+    if (!p) return '';
+    let base;
+    if (m.castle === 'K') base = 'O-O';
+    else if (m.castle === 'Q') base = 'O-O-O';
+    else {
+      const sym = { p: '', n: 'N', b: 'B', r: 'R', q: 'Q', k: 'K' }[p.type];
+      let dis = '';
+      if (p.type === 'p') {
+        // 폰이 잡을 때는 출발 파일을 붙인다 (exd5)
+        if (m.capture || m.isEP) dis = String.fromCharCode(97 + m.from.c);
+      } else {
+        // 같은 기물이 같은 칸으로 갈 수 있으면 파일/랭크로 모호성을 푼다 (Nbd2 · R1a3)
+        const rivals = legalMoves(sBefore, p.color).filter(x => {
+          if (x.to.r !== m.to.r || x.to.c !== m.to.c) return false;
+          if (x.from.r === m.from.r && x.from.c === m.from.c) return false;
+          const q = sBefore.board[x.from.r][x.from.c];
+          return !!q && q.type === p.type;
+        });
+        if (rivals.length) {
+          const sameFile = rivals.some(x => x.from.c === m.from.c);
+          const sameRank = rivals.some(x => x.from.r === m.from.r);
+          if (!sameFile) dis = String.fromCharCode(97 + m.from.c);
+          else if (!sameRank) dis = String(8 - m.from.r);
+          else dis = sqName(m.from.r, m.from.c);
+        }
+      }
+      base = sym + dis + ((m.capture || m.isEP) ? 'x' : '') + sqName(m.to.r, m.to.c) +
+        (m.promo ? '=' + m.promo.toUpperCase() : '');
+    }
+    const ns = makeMove(sBefore, m);
+    return base + (status(ns, 1) === 'checkmate' ? '#' : inCheck(ns, ns.turn) ? '+' : '');
   }
 
   function toFEN(s) {
@@ -2752,7 +2816,7 @@ const Chess = (() => {
     return `${rows.join('/')} ${s.turn} ${cs || '-'} ${ep} ${s.halfmove} ${s.fullmove}`;
   }
 
-  return { START_FEN, clone, fromFEN, sqName, findKing, attackersOf, isAttacked, inCheck, makeMove, legalMoves, status, notation, toFEN };
+  return { START_FEN, clone, fromFEN, sqName, findKing, attackersOf, isAttacked, inCheck, makeMove, legalMoves, status, insufficient, posKey, notation, toFEN };
 })();
 
 /* ============================================================================
@@ -2847,12 +2911,20 @@ const AI = (() => {
     const moves = order(Chess.legalMoves(s, s.turn), s);
     if (!moves.length) return null;
     const sign = s.turn === 'w' ? 1 : -1;
-    let bestM = moves[0], bestS = -Infinity;
+    let bestM = moves[0], bestS = -Infinity, alpha = -Infinity;
     for (const m of moves) {
-      const sc = -negamax(Chess.makeMove(s, m), depth - 1, -Infinity, Infinity, -sign, useQ);
+      // 루트에서도 알파를 갱신해 가지치기 효율을 높인다 (beta는 열린 창)
+      const sc = -negamax(Chess.makeMove(s, m), depth - 1, -Infinity, -alpha, -sign, useQ);
       if (sc > bestS) { bestS = sc; bestM = m; }
+      if (sc > alpha) alpha = sc;
     }
     return { move: bestM, scoreWhite: bestS * sign };
+  }
+
+  // 같은 기준(negamax 탐색)으로 국면을 백 관점 점수로 평가한다 — 복기 분석용
+  function evalWhiteSearch(s, depth = 2, useQ = false) {
+    const sign = s.turn === 'w' ? 1 : -1;
+    return negamax(s, depth, -Infinity, Infinity, sign, useQ) * sign;
   }
 
   // 8단계 난이도 정책 — 약한 단계일수록 점수 차이에 둔감하게 두어 실수를 만든다.
@@ -2870,9 +2942,10 @@ const AI = (() => {
   function scoredMoves(s, depth, useQ) {
     const moves = order(Chess.legalMoves(s, s.turn), s);
     const sign = s.turn === 'w' ? 1 : -1;
+    // negamax 반환값을 한 번만 뒤집는다: sc가 클수록 '지금 둘 차례인 쪽'에게 좋은 수
     return moves.map(m => ({
       m,
-      sc: -negamax(Chess.makeMove(s, m), depth - 1, -Infinity, Infinity, -sign, useQ) * sign
+      sc: -negamax(Chess.makeMove(s, m), depth - 1, -Infinity, Infinity, -sign, useQ)
     }));
   }
 
@@ -2905,6 +2978,11 @@ const AI = (() => {
       if (caps.length && Math.random() < p.cap) return caps[Math.floor(Math.random() * caps.length)];
       return moves[Math.floor(Math.random() * moves.length)];
     }
+    // temp 0(최고 난이도)이면 확률 가중치 없이 최선수를 바로 고른다 — scoredMoves 전체 탐색을 아낀다
+    if (!p.temp) {
+      const best = bestMove(s, p.depth, p.useQ);
+      return best ? best.move : null;
+    }
     return pickWeighted(scoredMoves(s, p.depth, p.useQ), p.temp);
   }
 
@@ -2924,7 +3002,7 @@ const AI = (() => {
     return `💡 ${PIECE_KR[p.type]}을(를) ${toSq}로 보내 다음 공격을 준비하는 훌륭한 작전이에요!`;
   }
 
-  return { VAL, evaluateWhite, bestMove, bossMove, explainTactic };
+  return { VAL, evaluateWhite, evalWhiteSearch, bestMove, bossMove, explainTactic };
 })();
 
 /* ============================================================================
@@ -2991,7 +3069,7 @@ const DOJO_PUZZLES = [
     id: 'd8', title: '8. 친구 필살기(4수 메이트) 막기!',
     desc: '친구가 퀸(h4)과 비숍(c5)으로 f2를 노리며 4수 메이트를 걸어왔어요! 폰(g2→g3)으로 막으며 퀸을 쫓아내세요!',
     tip: '친구들이 자주 쓰는 4수 메이트는 g3로 막기만 해도 우리가 훨씬 유리해져요!',
-    fen: 'rnb1k1nr/pppp1ppp/8/2b1p3/2B1P2q/8/PPPP1PPP/RNBQK1NR w KQkq - 0 1',
+    fen: 'rnb1k1nr/pppp1ppp/8/2b1p3/2B1P2q/2N5/PPPP1PPP/R1BQK1NR w KQkq - 0 1',
     solve: (s, m) => (m.from.r === 6 && m.from.c === 6 && m.to.r === 5 && m.to.c === 6) || (m.from.r === 7 && m.from.c === 3 && (m.to.r === 6 && m.to.c === 4 || m.to.r === 5 && m.to.c === 5)),
     hint: { from: { r:6, c:6 }, to: { r:5, c:6 } }
   }
@@ -3135,7 +3213,10 @@ const Cloud = (() => {
         });
       } else {
         const qs = new URLSearchParams({ action: params.action || '', payload: JSON.stringify(params) });
-        res = await fetch(url + '?' + qs.toString(), { method: 'GET', redirect: 'follow', signal: ctrl.signal, cache: 'no-store' });
+        const full = url + '?' + qs.toString();
+        // GET 폴백은 주소 길이(브라우저·서버 한도)에 걸리면 실패한다 — 원인을 구분해 전달
+        if (full.length > 7800) throw new Error('url-too-long');
+        res = await fetch(full, { method: 'GET', redirect: 'follow', signal: ctrl.signal, cache: 'no-store' });
       }
       const text = await res.text();
       let data = null;
@@ -3193,6 +3274,8 @@ const App = (() => {
   let savedGameId = null;
   let progressTimer = null;
   let battleSeq = 0;
+  // 3회 동형 반복 판정용 국면 키 기록 (대국 시작 국면부터 순서대로)
+  let repKeys = [];
 
   // 협동 도구
   let shieldOn = true;
@@ -3283,6 +3366,20 @@ const App = (() => {
     if (tryBestMode) return tryBestMode.currentState;
     if (revIdx === 0 || !history.length) return Chess.fromFEN();
     return history[revIdx - 1].stateAfter;
+  }
+
+  // 현재 국면이 이 대국에서 몇 번째로 나온 모양인지 (3회 동형 반복 무승부)
+  function repCount() {
+    const k = Chess.posKey(state);
+    let n = 0;
+    for (let i = 0; i < repKeys.length; i++) if (repKeys[i] === k) n++;
+    return n;
+  }
+
+  // 무르기 뒤에는 history 기준으로 국면 키를 다시 맞춘다
+  function syncRepKeys() {
+    repKeys = [Chess.posKey(Chess.fromFEN())];
+    history.forEach(h => repKeys.push(Chess.posKey(h.stateAfter)));
   }
 
   /* ---------- 보드 & 화살표 렌더링 ---------- */
@@ -3732,7 +3829,8 @@ const App = (() => {
     if (shieldOn && !passAndPlay && state.turn === 'w') {
       const ns = Chess.makeMove(state, m);
       if (Chess.status(ns) !== 'checkmate') {
-        const reply = AI.bestMove(ns, 1, false);
+        // 되잡기(quiescence)까지 보는 응수로 "지켜지지 않는 기물"을 놓치지 않는다
+        const reply = AI.bestMove(ns, 1, true);
         const evalNow = AI.evaluateWhite(state, false);
         const evalAfter = reply ? AI.evaluateWhite(Chess.makeMove(ns, reply.move), false) : AI.evaluateWhite(ns, false);
         const bestNow = AI.bestMove(state, 2, false);
@@ -3743,11 +3841,15 @@ const App = (() => {
           shieldCount++;
           const threatAttacker = reply ? ns.board[reply.move.from.r][reply.move.from.c] : null;
           if (reply) {
-            arrows = [{ from: reply.move.from, to: reply.move.to, color: 'crimson', dashed: false }];
+            // 주황 점선 = 내가 두려던 수, 빨간 실선 = 상대의 위협 응수
+            arrows = [
+              { from: m.from, to: m.to, color: 'amber', dashed: true },
+              { from: reply.move.from, to: reply.move.to, color: 'crimson', dashed: false }
+            ];
             renderBoard();
           }
           document.getElementById('shield-desc').textContent = threatAttacker
-            ? `잠깐! 여기로 두면 상대 ${PIECE_KR[threatAttacker.type]}이(가) ${Chess.sqName(reply.move.to.r, reply.move.to.c)}의 우리 기물을 잡을 수 있어요! 빨간 화살표를 보고 다시 생각해 볼까요?`
+            ? `잠깐! 주황 점선처럼 두면 상대 ${PIECE_KR[threatAttacker.type]}이(가) 빨간 화살표로 ${Chess.sqName(reply.move.to.r, reply.move.to.c)}의 우리 기물을 잡을 수 있어요! 다른 수를 생각해 볼까요?`
             : `잠깐! 여기는 상대에게 큰 손해를 볼 수 있는 위험한 자리예요! 다시 생각해 볼까요?`;
           document.getElementById('modal-shield').classList.add('open');
           return;
@@ -3809,8 +3911,9 @@ const App = (() => {
     document.getElementById('hint-banner').classList.remove('show');
 
     history.push({ stateBefore: before, stateAfter: Chess.clone(state), move: m, notation: not, color: before.turn });
+    repKeys.push(Chess.posKey(state));
 
-    const st = Chess.status(state);
+    const st = Chess.status(state, repCount());
     const inChk = Chess.inCheck(state, state.turn);
     const seq = battleSeq;
     const ch = CHAPTERS[chapterIdx];
@@ -3857,7 +3960,7 @@ const App = (() => {
   }
 
   function currentResult() {
-    const st = Chess.status(state);
+    const st = Chess.status(state, repCount());
     if (st === 'checkmate') {
       if (state.turn === 'b') return passAndPlay ? '백 승' : '승';
       return passAndPlay ? '흑 승' : '패';
@@ -3965,7 +4068,10 @@ const App = (() => {
       SAVE_IDS.forEach(id => setSaveBtn(id, 'done'));
     }).catch(err => {
       resetSaveButtons();
-      toast(err && err.message === 'no-url' ? '시트가 연결되지 않았어요.' : '저장 실패: 연결 주소와 배포 액세스를 확인해 주세요.');
+      const msg = err && err.message;
+      toast(msg === 'no-url' ? '시트가 연결되지 않았어요.'
+        : msg === 'url-too-long' ? '기보가 길어 주소 길이 한도를 넘었어요. 전송(POST)이 막힌 환경이라 짧게 나눠 다시 저장해 주세요.'
+        : '저장 실패: 연결 주소와 배포 액세스를 확인해 주세요.');
     });
   }
 
@@ -4051,6 +4157,7 @@ const App = (() => {
   function exitReview(withToast) {
     if (mode !== 'review') return;
     mode = 'battle';
+    analyzeSeq++;   // 진행 중인 복기 분석이 끝나면 그리지 않게
     tryBestMode = null;
     selected = null; legals = []; arrows = [];
     document.getElementById('panel-review').style.display = 'none';
@@ -4091,104 +4198,131 @@ const App = (() => {
 
     toast('🔍 결정적 순간을 분석하고 있어요...');
     setTimeout(() => {
-      analyzeGame();
-      jumpReview(history.length);
+      analyzeGame(() => jumpReview(history.length));
     }, 60);
   }
 
-  function analyzeGame() {
+  let analyzeSeq = 0;
+  function analyzeGame(onDone) {
     revEvals = [0];
     const candidates = [];
+    const token = ++analyzeSeq;
+    const total = history.length;
+    const kmEl = document.getElementById('km-list');
 
-    for (let i = 0; i < history.length; i++) {
-      const h = history[i];
-      const evalAfter = Math.max(-1200, Math.min(1200, AI.evaluateWhite(h.stateAfter, true)));
-      revEvals.push(evalAfter);
+    if (kmEl) kmEl.innerHTML = `<div style="font-size:12px; color:var(--text-sub); text-align:center; padding:12px;">결정적 순간을 찾고 있어요… 0 / ${total}</div>`;
 
-      if (h.color !== 'w') continue;
-      const moveNum = Math.floor(i / 2) + 1;
-      const best = AI.bestMove(h.stateBefore, 2, false);
-      const nextB = history[i + 1];
-      const afterPairEval = nextB ? AI.evaluateWhite(nextB.stateAfter, true) : evalAfter;
-      const beforeEval = AI.evaluateWhite(h.stateBefore, true);
-      const sameAsBest = best && best.move.from.r === h.move.from.r && best.move.from.c === h.move.from.c && best.move.to.r === h.move.to.r && best.move.to.c === h.move.to.c;
-      const pMoved = h.stateBefore.board[h.move.from.r][h.move.from.c];
-      const toSq = Chess.sqName(h.move.to.r, h.move.to.c);
+    let i = 0;
+    const CHUNK = 4; // 한 번에 4수씩만 계산해 긴 대국에서도 화면이 멈추지 않게 한다
 
-      // 1. 체크메이트
-      if (Chess.status(h.stateAfter) === 'checkmate') {
+    const finishAnalyze = () => {
+      // 최소 1개 보장 (전략 포인트 보충)
+      if (candidates.length === 0 && total > 0) {
+        const h = history[0];
         candidates.push({
-          priority: 100, idx: i + 1, kind: 'great', badge: '🌟 최고의 한 수',
-          title: `${moveNum}수 · 완벽한 체크메이트!`,
-          what: `우리 ${PIECE_KR[pMoved.type]}이(가) ${toSq}로 이동해 상대 킹을 완벽하게 가두었어요!`,
-          better: '더 이상 좋을 수 없는 완벽한 승리의 한 수였어요!',
-          talk: '아빠와 하이파이브! 어떤 기물들이 힘을 합쳐 체크메이트를 만들었는지 짚어볼까요?',
-          actualMove: h.move, bestMove: h.move, stateBefore: h.stateBefore
-        });
-        continue;
-      }
-
-      // 2. 아쉬운 실수 (Blunder)
-      const drop = (best ? best.scoreWhite : beforeEval) - afterPairEval;
-      if (drop >= 220 && !sameAsBest && best) {
-        const bp = h.stateBefore.board[best.move.from.r][best.move.from.c];
-        const bTo = Chess.sqName(best.move.to.r, best.move.to.c);
-        const threat = nextB && nextB.move.capture ? `상대 ${PIECE_KR[h.stateAfter.board[nextB.move.from.r][nextB.move.from.c].type]}이(가) 우리 ${PIECE_KR[nextB.move.capture]}을(를) 바로 잡을 수 있었어요!` : '상대에게 유리한 반격 기회를 주고 말았어요.';
-        candidates.push({
-          priority: 90 + Math.min(drop / 50, 10), idx: i + 1, kind: 'blunder', badge: '😱 아쉬운 실수',
-          title: `${moveNum}수 · 위험했던 순간 (${h.notation})`,
-          what: `우리 ${PIECE_KR[pMoved.type]}이(가) ${toSq}로 갔는데, ${threat}`,
-          better: `대신 초록 화살표처럼 ${PIECE_KR[bp.type]}을(를) ${bTo}로 두었다면 어땠을까요? ${AI.explainTactic(h.stateBefore, best.move)}`,
-          talk: '아빠와 함께 "상대 말이 노리는 칸"을 손가락으로 짚어보고, 아래 버튼으로 추천 수를 직접 둬볼까요?',
-          actualMove: h.move, bestMove: best.move, stateBefore: h.stateBefore, threatMove: nextB?.move || null
-        });
-        continue;
-      }
-
-      // 3. 놓친 황금 기회
-      if (best && best.move.capture && !h.move.capture && best.scoreWhite - afterPairEval >= 220) {
-        const bp = h.stateBefore.board[best.move.from.r][best.move.from.c];
-        const bTo = Chess.sqName(best.move.to.r, best.move.to.c);
-        candidates.push({
-          priority: 82, idx: i + 1, kind: 'missed', badge: '💡 놓친 황금 기회',
-          title: `${moveNum}수 · 공짜 기물 찬스!`,
-          what: `우리 ${PIECE_KR[pMoved.type]}이(가) ${toSq}로 움직였지만, 사실 ${bTo}에 있던 상대 ${PIECE_KR[best.move.capture]}을(를) 잡을 수 있었어요!`,
-          better: `우리 ${PIECE_KR[bp.type]}으로 ${bTo}의 상대 ${PIECE_KR[best.move.capture]}을(를) 잡았다면 점수가 크게 앞설 수 있었어요!`,
-          talk: '매 턴마다 "공짜로 잡을 수 있는 상대 말이 있나?" 한 번만 더 둘러보면 친구들을 쉽게 이길 수 있어요!',
-          actualMove: h.move, bestMove: best.move, stateBefore: h.stateBefore
-        });
-        continue;
-      }
-
-      // 4. 최고의 한 수 (큰 기물 이득 / 캐슬링)
-      if ((mGain(h, beforeEval, afterPairEval) >= 220) || h.move.castle) {
-        candidates.push({
-          priority: h.move.castle ? 65 : 78, idx: i + 1, kind: 'great', badge: '🌟 최고의 한 수',
-          title: h.move.castle ? `${moveNum}수 · 든든한 캐슬링!` : `${moveNum}수 · 멋진 공격 (${h.notation})`,
-          what: h.move.castle ? '캐슬링으로 우리 킹을 안전한 성 안으로 숨기고 룩까지 전투에 참여시켰어요!' : `우리 ${PIECE_KR[pMoved.type]}으로 ${toSq}를 공략해 아주 유리한 흐름을 만들었어요!`,
-          better: '실전에서 친구들과 둘 때도 이렇게 두면 승리가 눈앞이에요!',
-          talk: '이 수가 왜 멋졌는지 꼬마 용사가 아빠에게 직접 설명해 볼까요?',
+          priority: 50, idx: 1, kind: 'strategy', badge: '🏰 전략 포인트',
+          title: `1수 · 모험의 시작 (${h.notation})`,
+          what: `첫 수로 ${h.notation}을(를) 두며 경기를 시작했어요.`,
+          better: '초반에는 중앙(e4, d4)을 차지하고 나이트와 비숍을 빨리 꺼내는 것이 가장 좋은 전략이에요!',
+          talk: '다음 판에서는 어떤 기물을 가장 먼저 꺼내보고 싶은지 아빠와 이야기해 볼까요?',
           actualMove: h.move, bestMove: h.move, stateBefore: h.stateBefore
         });
       }
-    }
+      keyMoments = candidates.sort((a, b) => b.priority - a.priority).slice(0, 5).sort((a, b) => a.idx - b.idx);
+      renderEvalChart();
+      renderKeyMoments();
+      if (onDone) onDone();
+    };
 
-    // 최소 1~3개 보장 (전략 포인트 보충)
-    if (candidates.length === 0 && history.length > 0) {
-      const h = history[0];
-      candidates.push({
-        priority: 50, idx: 1, kind: 'strategy', badge: '🏰 전략 포인트',
-        title: `1수 · 모험의 시작 (${h.notation})`,
-        what: `첫 수로 ${h.notation}을(를) 두며 경기를 시작했어요.`,
-        better: '초반에는 중앙(e4, d4)을 차지하고 나이트와 비숍을 빨리 꺼내는 것이 가장 좋은 전략이에요!',
-        talk: '다음 판에서는 어떤 기물을 가장 먼저 꺼내보고 싶은지 아빠와 이야기해 볼까요?',
-        actualMove: h.move, bestMove: h.move, stateBefore: h.stateBefore
-      });
-    }
+    const step = () => {
+      if (token !== analyzeSeq) return; // 복기를 닫거나 새 분석이 시작되면 중단
+      const end = Math.min(total, i + CHUNK);
+      for (; i < end; i++) {
+        const h = history[i];
+        // 실제 둔 수도 bestMove와 같은 기준(negamax 탐색)으로 매긴다
+        const evalAfter = Math.max(-1200, Math.min(1200, AI.evalWhiteSearch(h.stateAfter, 2, false)));
+        revEvals.push(evalAfter);
 
-    keyMoments = candidates.sort((a, b) => b.priority - a.priority).slice(0, 5).sort((a, b) => a.idx - b.idx);
-    renderEvalChart();
-    renderKeyMoments();
+        if (h.color !== 'w') continue;
+        const moveNum = Math.floor(i / 2) + 1;
+        const best = AI.bestMove(h.stateBefore, 2, false);
+        // beforeEval = 내가 두기 직전 국면의 탐색 점수 (i=0이면 그 국면을 직접 평가)
+        const beforeEval = i > 0 ? revEvals[i]
+          : Math.max(-1200, Math.min(1200, AI.evalWhiteSearch(h.stateBefore, 2, false)));
+        const afterPairEval = evalAfter;
+        const nextB = history[i + 1];
+        const sameAsBest = best && best.move.from.r === h.move.from.r && best.move.from.c === h.move.from.c && best.move.to.r === h.move.to.r && best.move.to.c === h.move.to.c;
+        const pMoved = h.stateBefore.board[h.move.from.r][h.move.from.c];
+        const toSq = Chess.sqName(h.move.to.r, h.move.to.c);
+
+        // 1. 체크메이트
+        if (Chess.status(h.stateAfter) === 'checkmate') {
+          candidates.push({
+            priority: 100, idx: i + 1, kind: 'great', badge: '🌟 최고의 한 수',
+            title: `${moveNum}수 · 완벽한 체크메이트!`,
+            what: `우리 ${PIECE_KR[pMoved.type]}이(가) ${toSq}로 이동해 상대 킹을 완벽하게 가두었어요!`,
+            better: '더 이상 좋을 수 없는 완벽한 승리의 한 수였어요!',
+            talk: '아빠와 하이파이브! 어떤 기물들이 힘을 합쳐 체크메이트를 만들었는지 짚어볼까요?',
+            actualMove: h.move, bestMove: h.move, stateBefore: h.stateBefore
+          });
+          continue;
+        }
+
+        // 2. 아쉬운 실수 (Blunder)
+        const drop = (best ? best.scoreWhite : beforeEval) - afterPairEval;
+        if (drop >= 220 && !sameAsBest && best) {
+          const bp = h.stateBefore.board[best.move.from.r][best.move.from.c];
+          const bTo = Chess.sqName(best.move.to.r, best.move.to.c);
+          const threat = nextB && nextB.move.capture ? `상대 ${PIECE_KR[h.stateAfter.board[nextB.move.from.r][nextB.move.from.c].type]}이(가) 우리 ${PIECE_KR[nextB.move.capture]}을(를) 바로 잡을 수 있었어요!` : '상대에게 유리한 반격 기회를 주고 말았어요.';
+          candidates.push({
+            priority: 90 + Math.min(drop / 50, 10), idx: i + 1, kind: 'blunder', badge: '😱 아쉬운 실수',
+            title: `${moveNum}수 · 위험했던 순간 (${h.notation})`,
+            what: `우리 ${PIECE_KR[pMoved.type]}이(가) ${toSq}로 갔는데, ${threat}`,
+            better: `대신 초록 화살표처럼 ${PIECE_KR[bp.type]}을(를) ${bTo}로 두었다면 어땠을까요? ${AI.explainTactic(h.stateBefore, best.move)}`,
+            talk: '아빠와 함께 "상대 말이 노리는 칸"을 손가락으로 짚어보고, 아래 버튼으로 추천 수를 직접 둬볼까요?',
+            actualMove: h.move, bestMove: best.move, stateBefore: h.stateBefore, threatMove: nextB?.move || null
+          });
+          continue;
+        }
+
+        // 3. 놓친 황금 기회
+        if (best && best.move.capture && !h.move.capture && best.scoreWhite - afterPairEval >= 220) {
+          const bp = h.stateBefore.board[best.move.from.r][best.move.from.c];
+          const bTo = Chess.sqName(best.move.to.r, best.move.to.c);
+          candidates.push({
+            priority: 82, idx: i + 1, kind: 'missed', badge: '💡 놓친 황금 기회',
+            title: `${moveNum}수 · 공짜 기물 찬스!`,
+            what: `우리 ${PIECE_KR[pMoved.type]}이(가) ${toSq}로 움직였지만, 사실 ${bTo}에 있던 상대 ${PIECE_KR[best.move.capture]}을(를) 잡을 수 있었어요!`,
+            better: `우리 ${PIECE_KR[bp.type]}으로 ${bTo}의 상대 ${PIECE_KR[best.move.capture]}을(를) 잡았다면 점수가 크게 앞설 수 있었어요!`,
+            talk: '매 턴마다 "공짜로 잡을 수 있는 상대 말이 있나?" 한 번만 더 둘러보면 친구들을 쉽게 이길 수 있어요!',
+            actualMove: h.move, bestMove: best.move, stateBefore: h.stateBefore
+          });
+          continue;
+        }
+
+        // 4. 최고의 한 수 (큰 기물 이득 / 캐슬링)
+        if ((mGain(h, beforeEval, afterPairEval) >= 220) || h.move.castle) {
+          candidates.push({
+            priority: h.move.castle ? 65 : 78, idx: i + 1, kind: 'great', badge: '🌟 최고의 한 수',
+            title: h.move.castle ? `${moveNum}수 · 든든한 캐슬링!` : `${moveNum}수 · 멋진 공격 (${h.notation})`,
+            what: h.move.castle ? '캐슬링으로 우리 킹을 안전한 성 안으로 숨기고 룩까지 전투에 참여시켰어요!' : `우리 ${PIECE_KR[pMoved.type]}으로 ${toSq}를 공략해 아주 유리한 흐름을 만들었어요!`,
+            better: '실전에서 친구들과 둘 때도 이렇게 두면 승리가 눈앞이에요!',
+            talk: '이 수가 왜 멋졌는지 꼬마 용사가 아빠에게 직접 설명해 볼까요?',
+            actualMove: h.move, bestMove: h.move, stateBefore: h.stateBefore
+          });
+        }
+      }
+
+      if (i < total) {
+        if (kmEl) kmEl.innerHTML = `<div style="font-size:12px; color:var(--text-sub); text-align:center; padding:12px;">결정적 순간을 찾고 있어요… ${i} / ${total}</div>`;
+        setTimeout(step, 0);
+      } else {
+        finishAnalyze();
+      }
+    };
+
+    if (!total) { finishAnalyze(); return; }
+    step();
   }
 
   function mGain(h, bEval, aEval) { return aEval - bEval; }
@@ -4210,7 +4344,7 @@ const App = (() => {
       const x = (km.idx / (revEvals.length - 1)) * (W - 16) + 8;
       const y = H / 2 - (revEvals[km.idx] / 1200) * (H / 2 - 8);
       const col = km.kind === 'great' ? '#10b981' : km.kind === 'blunder' ? '#f43f5e' : km.kind === 'missed' ? '#f59e0b' : '#38bdf8';
-      return `<circle cx="${x}" cy="${y}" r="5" fill="${col}" stroke="#fff" stroke-width="1.5" style="cursor:pointer;" onclick="App.selectKM(${k})"/>`;
+      return `<circle class="km-pin" data-k="${k}" cx="${x}" cy="${y}" r="5" fill="${col}" stroke="#fff" stroke-width="1.5" style="cursor:pointer;"/>`;
     }).join('');
 
     svg.innerHTML = `
@@ -4218,6 +4352,9 @@ const App = (() => {
       <polyline points="${pts}" fill="none" stroke="#38bdf8" stroke-width="2.2" stroke-linejoin="round"/>
       ${pins}
     `;
+    svg.querySelectorAll('.km-pin').forEach(c => {
+      c.addEventListener('click', () => selectKM(+c.dataset.k));
+    });
   }
 
   function renderKeyMoments() {
@@ -4310,7 +4447,7 @@ const App = (() => {
         (metro ? `<circle class="kr-marker" cx="${r.label[0]}" cy="${r.label[1] - 9}" r="1.9"></circle>` : '') +
         (metro && idx === sel ? `<circle class="kr-selring" cx="${r.label[0]}" cy="${r.label[1] - 9}" r="5.5"></circle>` : '') +
         `<text class="kr-label" x="${r.label[0]}" y="${r.label[1]}">${ch.region}</text>` +
-        (done ? `<text class="kr-flag" x="${r.label[0]}" y="${r.label[1] - 14}">🚩</text>` : '') +
+        (done ? `<text class="kr-flag" x="${r.label[0] + (r.flag ? r.flag[0] : 0)}" y="${r.label[1] + (r.flag ? r.flag[1] : -14)}">🚩</text>` : '') +
         (metro ? `<circle class="kr-hit" cx="${r.label[0]}" cy="${r.label[1] - 3}" r="9"></circle>` : '') +
         '</g>';
     }).join('');
@@ -4497,6 +4634,8 @@ const App = (() => {
     mode = 'battle';
     state = Chess.fromFEN();
     history = [];
+    repKeys = [Chess.posKey(state)];
+    analyzeSeq++;
     battleSeq++;
     selected = null; legals = []; lastMove = null; arrows = []; aiBusy = false;
     hintStep = 0; hintSq = null; cachedHint = null;
@@ -4843,6 +4982,9 @@ const App = (() => {
       lastMove = history.length ? history[history.length - 1].move : null;
       selected = null; legals = []; arrows = []; hintStep = 0; hintSq = null; cachedHint = null;
       markHintStep();
+      syncRepKeys();
+      const ub = document.getElementById('hint-banner');
+      if (ub) { ub.classList.remove('show'); ub.textContent = ''; }
       updateBattleUI('시간을 되돌렸어요! 다시 멋지게 작전을 짜볼까요?');
       renderBoard();
     });
@@ -4898,6 +5040,15 @@ const App = (() => {
       SFX.sparkle();
     });
 
+    // Esc 키로 열린 모달 닫기 (수호 방패처럼 선택이 필요한 모달은 제외)
+    document.addEventListener('keydown', e => {
+      if (e.key !== 'Escape') return;
+      const esc = DISMISS_ON_BACKDROP.concat(['modal-end']);
+      for (const id of esc) {
+        if (isModalOpen(id)) { closeModal(id); return; }
+      }
+    });
+
     const fromHash = /(?:^#|&)s=/.test(location.hash || '');
     Cloud.init();
     setCloudChips();
@@ -4907,24 +5058,13 @@ const App = (() => {
     }
 
     startBattle();
-    openStoryIntro(0);
+    // 이미 한 지역 이상 정복한 재방문 사용자는 1장 스토리 창을 자동으로 띄우지 않는다
+    if (!Store.get().clearedChapters.length) openStoryIntro(0);
   }
 
-  const debug = () => ({
-    fen: Chess.toFEN(state), mode, passAndPlay, chapterIdx,
-    moves: history.map(h => h.notation), savedGameId, shieldCount,
-    tryBest: !!tryBestMode, animating, aiBusy,
-    level: Store.levelOf(CHAPTERS[chapterIdx]),
-    hintStep, arrows: arrows.length, selected: selected ? { ...selected } : null,
-    openModals: DISMISS_ON_BACKDROP.concat(['modal-shield', 'modal-end', 'modal-promo'])
-      .filter(id => isModalOpen(id)),
-    cloud: Cloud.connected(), cleared: Store.get().clearedChapters
-  });
-
-  return { init, selectKM, debug };
+  return { init };
 })();
 
-window.ArcadiaDebug = { Chess, AI, Cloud, Store, App };
 window.onload = () => App.init();
 </script>
 </body>
