@@ -348,6 +348,46 @@
     pointer-events: none;
   }
 
+  /* 🏰 캐슬링 목표 칸 */
+  .sq.castle-target::before {
+    content: "";
+    position: absolute;
+    inset: 4%;
+    border-radius: 50%;
+    border: 4px dashed rgba(245, 158, 11, 0.95);
+    box-shadow: 0 0 14px rgba(245, 158, 11, 0.55);
+    animation: castleRing 1.2s ease-in-out infinite;
+    pointer-events: none;
+    z-index: 5;
+  }
+  .castle-chip {
+    position: absolute;
+    top: 4%;
+    right: 4%;
+    width: 34%;
+    height: 34%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 50%;
+    background: rgba(245, 158, 11, 0.95);
+    border: 1.5px solid rgba(255, 255, 255, 0.9);
+    box-shadow: 0 2px 6px rgba(0, 0, 0, 0.42);
+    font-size: clamp(10px, 2vmin, 17px);
+    line-height: 1;
+    pointer-events: none;
+    z-index: 8;
+    animation: castlePop 1.6s ease-in-out infinite;
+  }
+  @keyframes castleRing {
+    0%, 100% { opacity: 0.7; }
+    50% { opacity: 1; }
+  }
+  @keyframes castlePop {
+    0%, 100% { transform: scale(1); }
+    50% { transform: scale(1.12); }
+  }
+
   /* 좌표 */
   .coord-r {
     position: absolute;
@@ -545,26 +585,78 @@
     color: #e2e8f0;
   }
 
-  /* 잡은 기물 & 점수차 */
-  .captured-bar {
+  /* 잡은 기물 2줄 현황 & 점수차 */
+  .captured-board {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    margin-top: 8px;
+    padding-top: 8px;
+    border-top: 1px solid rgba(148, 163, 184, 0.12);
+  }
+  .cap-row {
+    border-radius: 10px;
+    padding: 5px 8px 6px;
+    border: 1px solid rgba(148, 163, 184, 0.14);
+    background: rgba(30, 41, 59, 0.5);
+  }
+  .cap-row.us {
+    border-color: rgba(16, 185, 129, 0.3);
+    background: rgba(16, 185, 129, 0.07);
+  }
+  .cap-row.them {
+    border-color: rgba(244, 63, 94, 0.26);
+    background: rgba(244, 63, 94, 0.06);
+  }
+  .cap-head {
     display: flex;
     align-items: center;
     justify-content: space-between;
     gap: 8px;
-    font-size: 12px;
-    color: var(--text-sub);
-    margin-top: 8px;
-    padding-top: 8px;
-    border-top: 1px solid rgba(148, 163, 184, 0.12);
+    min-width: 0;
+  }
+  .cap-label {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    font-size: 11.5px;
+    font-weight: 900;
+    letter-spacing: -0.2px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .cap-label.us { color: #6ee7b7; }
+  .cap-label.them { color: #fda4af; }
+  .cap-num {
+    font-size: 10.5px;
+    font-weight: 900;
+    color: #e2e8f0;
+    background: rgba(148, 163, 184, 0.2);
+    border-radius: 999px;
+    padding: 0 6px;
+    line-height: 16px;
   }
   .cap-list {
     display: flex;
     align-items: center;
     flex-wrap: wrap;
-    gap: 1px;
-    min-height: 20px;
+    gap: 2px;
+    min-height: 30px;
+    margin-top: 3px;
   }
-  .cap-mini { width: 18px; height: 18px; }
+  .cap-list:empty::after {
+    content: "아직 없음";
+    font-size: 11px;
+    font-weight: 700;
+    color: rgba(148, 163, 184, 0.6);
+  }
+  .cap-mini {
+    width: 28px;
+    height: 28px;
+    flex: 0 0 auto;
+    filter: drop-shadow(0 1px 2px rgba(0, 0, 0, 0.4));
+  }
   .adv-badge {
     font-size: 11.5px;
     font-weight: 800;
@@ -1821,6 +1913,8 @@
     .modal-title { font-size: 16.5px; }
     .boss-portrait { width: 50px; height: 50px; border-radius: 12px; }
     .boss-name { font-size: 13px; }
+    .cap-mini { width: 25px; height: 25px; }
+    .cap-label { font-size: 11px; }
     .promo-grid { gap: 6px; }
     .map-body { grid-template-columns: 1fr; }
     .map-canvas svg { width: min(100%, calc(46dvh * 320 / 402)); }
@@ -1896,11 +1990,20 @@
             </div>
           </div>
           <div class="boss-dialogue" id="boss-dialogue">"헤헤, 별빛 조각은 내 거야! 어라, 내 말이 어디 갔지?"</div>
-          <div class="captured-bar">
-            <div class="cap-list" id="cap-by-white" title="우리가 잡은 기물"></div>
-            <div class="score-wrap">
-              <span class="adv-badge" id="mat-adv">동점</span>
-              <span class="score-line" id="score-line">우리 39 : 39 적</span>
+          <div class="captured-board">
+            <div class="cap-row us">
+              <div class="cap-head">
+                <span class="cap-label us">⚔️ 내가 잡은 적 기물 <span class="cap-num" id="cap-us-count">0</span></span>
+                <span class="adv-badge" id="mat-adv">동점</span>
+              </div>
+              <div class="cap-list" id="cap-by-white" title="내가 잡은 적 기물"></div>
+            </div>
+            <div class="cap-row them">
+              <div class="cap-head">
+                <span class="cap-label them">🛡️ 상대가 잡은 우리 기물 <span class="cap-num" id="cap-them-count">0</span></span>
+                <span class="score-line" id="score-line">우리 39 : 39 적</span>
+              </div>
+              <div class="cap-list" id="cap-by-black" title="상대가 잡은 우리 기물"></div>
             </div>
           </div>
           <div class="mat-row" id="mat-row"></div>
@@ -2303,38 +2406,242 @@
    1. Web Audio API 합성 사운드 (외부 파일 없음)
    ============================================================================ */
 const SFX = (() => {
-  let ctx = null, muted = false;
-  function init() {
-    if (!ctx) {
-      const AC = window.AudioContext || window.webkitAudioContext;
-      if (AC) ctx = new AC();
+  let ctx = null, muted = false, master = null, noiseBuf = null;
+  const last = [];
+  const queue = [];
+  let resuming = false;
+  const AC = window.AudioContext || window.webkitAudioContext;
+
+  function log(name) {
+    last.push(name);
+    if (last.length > 24) last.shift();
+  }
+
+  // 마스터 게인 + 컴프레서로 여러 음이 겹쳐도 찢어지지 않게 한다
+  function buildChain() {
+    const comp = ctx.createDynamicsCompressor();
+    if (comp.threshold) comp.threshold.value = -16;
+    if (comp.knee) comp.knee.value = 18;
+    if (comp.ratio) comp.ratio.value = 5;
+    if (comp.attack) comp.attack.value = 0.003;
+    if (comp.release) comp.release.value = 0.2;
+    master = ctx.createGain();
+    master.gain.value = 0.9;
+    master.connect(comp);
+    comp.connect(ctx.destination);
+  }
+
+  // iOS/iPadOS 사파리는 백그라운드·화면 잠금 뒤 컨텍스트가 suspended/interrupted/closed가 된다.
+  // 매번 상태를 확인해 새로 만들거나 재개하고, 재생은 반드시 running 상태에서 시작한다.
+  function ensureAudio() {
+    if (!AC) return null;
+    if (!ctx || ctx.state === 'closed') {
+      try { ctx = new AC({ latencyHint: 'interactive' }); }
+      catch (e) {
+        try { ctx = new AC(); } catch (e2) { ctx = null; return null; }
+      }
+      try { buildChain(); } catch (e) {}
+      noiseBuf = null;
     }
-    if (ctx && ctx.state === 'suspended') ctx.resume();
+    if (ctx.state !== 'running' && typeof ctx.resume === 'function') {
+      try {
+        const p = ctx.resume();
+        if (p && p.catch) p.catch(() => {});
+      } catch (e) {}
+    }
+    return ctx;
   }
-  function play(freq, dur, type='sine', vol=0.14, delay=0) {
+
+  function flushQueue() {
+    if (!ctx || ctx.state !== 'running') return;
+    const now = Date.now();
+    while (queue.length) {
+      const item = queue.shift();
+      if (now - item.at > 900) continue;   // 너무 늦어진 소리는 버린다
+      try { item.fn(ctx); } catch (e) {}
+    }
+  }
+
+  // 사용자 제스처마다 호출: 무음 버퍼를 한 번 재생해 iOS의 오디오 잠금을 푼다.
+  function unlock() {
     if (muted) return;
-    init();
-    if (!ctx) return;
-    const t = ctx.currentTime + delay;
-    const o = ctx.createOscillator();
-    const g = ctx.createGain();
-    o.type = type;
-    o.frequency.setValueAtTime(freq, t);
-    g.gain.setValueAtTime(vol, t);
-    g.gain.exponentialRampToValueAtTime(0.001, t + dur);
-    o.connect(g); g.connect(ctx.destination);
-    o.start(t); o.stop(t + dur);
+    const c = ensureAudio();
+    if (!c) return;
+    if (c.state === 'running') { flushQueue(); return; }
+    try {
+      const b = c.createBuffer(1, 1, c.sampleRate || 44100);
+      const s = c.createBufferSource();
+      s.buffer = b;
+      s.connect(c.destination);
+      s.start(0);
+    } catch (e) {}
+    try {
+      const p = c.resume ? c.resume() : null;
+      if (p && p.then) p.then(flushQueue, flushQueue);
+      else flushQueue();
+    } catch (e) { flushQueue(); }
   }
+
+  // 멈춰 있으면 재개가 끝난 뒤에 소리를 내서 첫 음이 씹히지 않게 한다
+  function withAudio(fn) {
+    if (muted) return;
+    const c = ensureAudio();
+    if (!c) return;
+    if (c.state === 'running') {
+      try { fn(c); } catch (e) {}
+      return;
+    }
+    queue.push({ at: Date.now(), fn });
+    if (queue.length > 12) queue.shift();
+    if (resuming) return;
+    resuming = true;
+    const done = () => {
+      resuming = false;
+      flushQueue();
+    };
+    try {
+      const p = c.resume ? c.resume() : null;
+      if (p && p.then) p.then(done, done);
+      else done();
+    } catch (e) { done(); }
+  }
+
+  function tone(c, o) {
+    const t = c.currentTime + 0.001 + (o.delay || 0);
+    const dur = o.dur || 0.2;
+    const osc = c.createOscillator();
+    const g = c.createGain();
+    osc.type = o.type || 'sine';
+    const f0 = o.freq, f1 = o.to || o.freq;
+    osc.frequency.setValueAtTime(f0, t);
+    if (f1 !== f0) osc.frequency.exponentialRampToValueAtTime(Math.max(20, f1), t + dur);
+    if (o.detune) osc.detune.setValueAtTime(o.detune, t);
+    const vol = Math.max(0.0002, o.vol == null ? 0.12 : o.vol);
+    const atk = o.attack == null ? 0.004 : o.attack;
+    g.gain.setValueAtTime(0.0001, t);
+    g.gain.exponentialRampToValueAtTime(vol, t + Math.min(atk, dur * 0.6));
+    g.gain.exponentialRampToValueAtTime(0.0008, t + dur);
+    osc.connect(g);
+    g.connect(master);
+    osc.start(t);
+    osc.stop(t + dur + 0.04);
+  }
+
+  function noise(c, o) {
+    if (!noiseBuf || noiseBuf.sampleRate !== c.sampleRate) {
+      const len = Math.max(1, Math.floor(c.sampleRate * 0.7));
+      noiseBuf = c.createBuffer(1, len, c.sampleRate);
+      const d = noiseBuf.getChannelData(0);
+      for (let i = 0; i < len; i++) d[i] = Math.random() * 2 - 1;
+    }
+    const t = c.currentTime + 0.001 + (o.delay || 0);
+    const dur = o.dur || 0.1;
+    const src = c.createBufferSource();
+    src.buffer = noiseBuf;
+    src.start(t);
+    const flt = c.createBiquadFilter();
+    flt.type = o.filter || 'bandpass';
+    flt.frequency.setValueAtTime(o.freq || 1200, t);
+    if (o.to && o.to !== o.freq) flt.frequency.exponentialRampToValueAtTime(Math.max(40, o.to), t + dur);
+    if (o.q != null) flt.Q.value = o.q;
+    const g = c.createGain();
+    g.gain.setValueAtTime(o.vol == null ? 0.15 : o.vol, t);
+    g.gain.exponentialRampToValueAtTime(0.0008, t + dur);
+    src.connect(flt);
+    flt.connect(g);
+    g.connect(master);
+    src.stop(t + dur + 0.03);
+  }
+
+  // 나무 체스말을 놓는 듯한 "탁!" — 짧은 잡음 + 낮은 몸통 울림
+  function woodTap(c, delay = 0, weight = 1) {
+    noise(c, { delay, dur: 0.05, vol: 0.2, filter: 'bandpass', freq: 1600, to: 950, q: 1.1 });
+    tone(c, { delay, dur: 0.11, type: 'triangle', freq: 210 * weight, to: 128 * weight, vol: 0.26 });
+    tone(c, { delay, dur: 0.035, type: 'square', freq: 820, to: 600, vol: 0.045 });
+  }
+
+  // 검격 슬래시 + 타격 "챙-퍽!"
+  function slashHit(c) {
+    noise(c, { dur: 0.14, vol: 0.22, filter: 'bandpass', freq: 4200, to: 800, q: 1.6 });
+    noise(c, { delay: 0.045, dur: 0.16, vol: 0.2, filter: 'lowpass', freq: 900, to: 220 });
+    tone(c, { dur: 0.19, type: 'sine', freq: 175, to: 66, vol: 0.32 });
+    tone(c, { delay: 0.02, dur: 0.09, type: 'triangle', freq: 1180, to: 960, vol: 0.07 });
+  }
+
+  function winFanfare(c, strong = 1) {
+    [[523, 0, 0.16], [659, 0.09, 0.16], [784, 0.18, 0.18], [1046, 0.27, 0.3], [1318, 0.4, 0.3]]
+      .forEach(([f, d, v]) => tone(c, { delay: d, dur: v, type: 'triangle', freq: f, vol: 0.135 * strong }));
+    [523, 659, 784, 1046].forEach(f =>
+      tone(c, { delay: 0.4, dur: 0.55, type: 'sine', freq: f, vol: 0.065 * strong, attack: 0.03 }));
+    noise(c, { delay: 0.42, dur: 0.28, vol: 0.06, filter: 'highpass', freq: 3600 });
+  }
+
   return {
-    toggle() { muted = !muted; return muted; },
+    toggle() {
+      muted = !muted;
+      if (!muted) unlock();
+      return muted;
+    },
     isMuted: () => muted,
-    move() { play(240, 0.06, 'triangle', 0.16); play(340, 0.04, 'sine', 0.09, 0.02); },
-    capture() { play(160, 0.11, 'sawtooth', 0.14); play(110, 0.13, 'triangle', 0.18, 0.03); },
-    check() { play(587, 0.11, 'square', 0.09); play(880, 0.16, 'square', 0.09, 0.1); },
-    shield() { play(440, 0.1, 'triangle', 0.14); play(330, 0.16, 'triangle', 0.14, 0.09); },
-    sparkle() { play(659, 0.09, 'sine', 0.13); play(880, 0.1, 'sine', 0.13, 0.07); play(1174, 0.16, 'sine', 0.14, 0.14); },
-    win() { [523, 659, 784, 1046].forEach((f, i) => play(f, 0.22, 'triangle', 0.16, i * 0.11)); }
+    unlock,
+    // 검증용 상태 (개인정보 없음)
+    info: () => ({ state: ctx ? ctx.state : 'none', muted, queued: queue.length, last: last.slice() }),
+
+    move() { log('move'); withAudio(c => woodTap(c, 0, 1)); },
+    capture() { log('capture'); withAudio(c => slashHit(c)); },
+    castle() {
+      log('castle');
+      withAudio(c => { woodTap(c, 0, 1.1); woodTap(c, 0.135, 0.92); });
+    },
+    check() {
+      log('check');
+      withAudio(c => {
+        tone(c, { dur: 0.3, type: 'triangle', freq: 784, vol: 0.13, attack: 0.01 });
+        tone(c, { delay: 0.11, dur: 0.42, type: 'triangle', freq: 1046, vol: 0.15, attack: 0.01 });
+        tone(c, { delay: 0.11, dur: 0.36, type: 'sine', freq: 1108, vol: 0.05, attack: 0.02 });
+        tone(c, { dur: 0.24, type: 'sine', freq: 392, vol: 0.07 });
+      });
+    },
+    shield() {
+      log('shield');
+      withAudio(c => {
+        tone(c, { dur: 0.9, type: 'sine', freq: 1046, vol: 0.13, attack: 0.006 });
+        tone(c, { dur: 0.7, type: 'sine', freq: 1568, vol: 0.09, attack: 0.004 });
+        tone(c, { dur: 0.45, type: 'sine', freq: 2093, vol: 0.05, attack: 0.003 });
+        noise(c, { dur: 0.22, vol: 0.05, filter: 'highpass', freq: 3200 });
+      });
+    },
+    sparkle() {
+      log('sparkle');
+      withAudio(c => {
+        [1318, 1568, 2093].forEach((f, i) =>
+          tone(c, { delay: i * 0.065, dur: 0.14, type: 'sine', freq: f, vol: 0.1 }));
+        noise(c, { delay: 0.02, dur: 0.16, vol: 0.04, filter: 'highpass', freq: 4200 });
+      });
+    },
+    win() { log('win'); withAudio(c => winFanfare(c, 1)); },
+    lose() {
+      log('lose');
+      withAudio(c => {
+        [[392, 0], [311, 0.14], [233, 0.28]].forEach(([f, d]) =>
+          tone(c, { delay: d, dur: 0.28, type: 'triangle', freq: f, vol: 0.13, attack: 0.01 }));
+        tone(c, { delay: 0.28, dur: 0.5, type: 'sine', freq: 155, to: 96, vol: 0.1 });
+      });
+    }
   };
+})();
+
+/* iPad/iOS 사파리: 제스처·화면 복귀마다 오디오 잠금을 풀어 소리가 끊기지 않게 한다 */
+(function bindAudioUnlock() {
+  const kick = () => { try { SFX.unlock(); } catch (e) {} };
+  ['pointerdown', 'touchstart', 'mousedown', 'click', 'keydown'].forEach(ev =>
+    document.addEventListener(ev, kick, { capture: true, passive: true }));
+  document.addEventListener('visibilitychange', () => {
+    if (document.visibilityState === 'visible') kick();
+  });
+  window.addEventListener('pageshow', kick);
+  window.addEventListener('focus', kick);
+  window.addEventListener('orientationchange', () => setTimeout(kick, 150));
 })();
 
 /* ============================================================================
@@ -3693,7 +4000,16 @@ const App = (() => {
         if (p) sq.insertAdjacentHTML('beforeend', pieceSVG(p.color, p.type));
 
         const mv = legals.find(m => m.to.r === r && m.to.c === c);
-        if (mv) sq.insertAdjacentHTML('beforeend', `<div class="${(p || mv.isEP) ? 'capture-ring' : 'move-dot'}"></div>`);
+        if (mv) {
+          if (mv.castle) {
+            // 기존 합법 수 표시는 그대로 두고, 캐슬링 칸에는 🏰 배지만 더한다
+            sq.classList.add('castle-target');
+            sq.insertAdjacentHTML('beforeend', '<div class="move-dot"></div>');
+            sq.insertAdjacentHTML('beforeend', '<div class="castle-chip" aria-hidden="true">🏰</div>');
+          } else {
+            sq.insertAdjacentHTML('beforeend', `<div class="${(p || mv.isEP) ? 'capture-ring' : 'move-dot'}"></div>`);
+          }
+        }
 
         sq.addEventListener('click', () => onTap(r, c));
         boardEl.appendChild(sq);
@@ -3940,24 +4256,45 @@ const App = (() => {
       tp.classList.add('enemy');
     }
 
-    // 잡은 기물 & 기물 점수차
-    const initCnt = { p:8, n:2, b:2, r:2, q:1 };
-    const curB = { p:0, n:0, b:0, r:0, q:0 }, curW = { p:0, n:0, b:0, r:0, q:0 };
+    // 잡은 기물 2줄 — 내가 잡은 적 기물 / 상대가 잡은 우리 기물 (기보에서 정확히 센다)
+    const curW = { p:0, n:0, b:0, r:0, q:0 };
     const pts = { p:1, n:3, b:3, r:5, q:9, k:0 };
     let scoreW = 0, scoreB = 0;
     for (let r = 0; r < 8; r++) for (let c = 0; c < 8; c++) {
       const p = state.board[r][c];
       if (!p) continue;
       if (p.color === 'w') { if (curW[p.type] !== undefined) curW[p.type]++; scoreW += pts[p.type]; }
-      else { if (curB[p.type] !== undefined) curB[p.type]++; scoreB += pts[p.type]; }
+      else scoreB += pts[p.type];
     }
-    const capEl = document.getElementById('cap-by-white');
-    let html = '';
-    ['q','r','b','n','p'].forEach(t => {
-      const lost = Math.max(0, initCnt[t] - curB[t]);
-      for (let i = 0; i < lost; i++) html += pieceSVG('b', t, 'cap-mini');
+
+    const capUs = [], capThem = [];
+    history.forEach(h => {
+      const m = h.move;
+      if (!m || !(m.capture || m.isEP)) return;
+      const victim = m.capture || 'p';
+      if (victim === 'k') return;
+      if (h.color === 'w') capUs.push(victim);
+      else capThem.push(victim);
     });
-    capEl.innerHTML = html || '<span style="font-size:11px;">잡은 적 기물 없음</span>';
+    const order = { q: 0, r: 1, b: 2, n: 3, p: 4 };
+    const byValue = (a, b) => order[a] - order[b];
+    capUs.sort(byValue);
+    capThem.sort(byValue);
+
+    const capUsEl = document.getElementById('cap-by-white');
+    if (capUsEl) {
+      capUsEl.innerHTML = capUs.map(t => pieceSVG('b', t, 'cap-mini')).join('');
+      capUsEl.title = `내가 잡은 적 기물 ${capUs.length}개`;
+    }
+    const capThemEl = document.getElementById('cap-by-black');
+    if (capThemEl) {
+      capThemEl.innerHTML = capThem.map(t => pieceSVG('w', t, 'cap-mini')).join('');
+      capThemEl.title = `상대가 잡은 우리 기물 ${capThem.length}개`;
+    }
+    const usNum = document.getElementById('cap-us-count');
+    if (usNum) usNum.textContent = String(capUs.length);
+    const themNum = document.getElementById('cap-them-count');
+    if (themNum) themNum.textContent = String(capThem.length);
 
     const diff = scoreW - scoreB;
     const adv = document.getElementById('mat-adv');
@@ -4100,8 +4437,8 @@ const App = (() => {
       return;
     }
 
-    // 3) 전투 모드: 수호 방패 체크
-    if (shieldOn && !passAndPlay && state.turn === 'w') {
+    // 3) 전투 모드: 수호 방패 체크 (캐슬링은 정식 규칙대로 즉시 실행)
+    if (shieldOn && !passAndPlay && state.turn === 'w' && !m.castle) {
       const ns = Chess.makeMove(state, m);
       if (Chess.status(ns) !== 'checkmate') {
         // 되잡기(quiescence)까지 보는 응수로 "지켜지지 않는 기물"을 놓치지 않는다
@@ -4202,9 +4539,17 @@ const App = (() => {
     const land = () => {
       if (seq !== battleSeq) return;
       if (wasCapture) hitFX(m.to.r, m.to.c);
-      if (inChk) SFX.check();
-      else if (wasCapture) { SFX.capture(); burstParticles(m.to.r, m.to.c, before.turn === 'w' ? '#fcd34d' : '#f43f5e'); }
-      else SFX.move();
+      if (m.castle) {
+        SFX.castle();
+        if (inChk && st !== 'checkmate') setTimeout(() => { if (seq === battleSeq) SFX.check(); }, 260);
+      } else if (inChk && st !== 'checkmate') {
+        SFX.check();
+      } else if (wasCapture) {
+        SFX.capture();
+        burstParticles(m.to.r, m.to.c, before.turn === 'w' ? '#fcd34d' : '#f43f5e');
+      } else {
+        SFX.move();
+      }
       if (st !== 'playing') { handleGameEnd(st, before.turn); return; }
       if (!passAndPlay && state.turn === 'b') scheduleAI();
     };
@@ -4409,8 +4754,13 @@ const App = (() => {
 
   function handleGameEnd(st, winner) {
     const ch = CHAPTERS[chapterIdx];
+    if (st === 'checkmate') {
+      if (passAndPlay || winner === 'w') SFX.win();
+      else SFX.lose();
+    } else {
+      SFX.sparkle();
+    }
     if (st === 'checkmate' && winner === 'w') {
-      SFX.win();
       burstParticles(3, 3, '#fcd34d');
       burstParticles(4, 4, '#10b981');
       if (!passAndPlay) { Store.clearChapter(ch.id); pushProgress(); }
