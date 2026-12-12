@@ -537,10 +537,61 @@
     justify-content: space-between;
   }
 
-  .tools-grid {
-    display: grid;
-    grid-template-columns: 1fr 1fr;
-    gap: 7px;
+  /* 1줄 아이콘 도구 바 */
+  .toolbar-card { padding: 8px; }
+  .tool-bar {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+  }
+  .tool-ico {
+    flex: 1 1 0;
+    min-width: 0;
+    height: 42px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border: 1px solid rgba(148, 163, 184, 0.22);
+    background: rgba(30, 41, 59, 0.8);
+    color: var(--text-main);
+    border-radius: 12px;
+    font-size: 17px;
+    line-height: 1;
+    cursor: pointer;
+    transition: all 0.15s;
+    position: relative;
+    touch-action: manipulation;
+  }
+  .tool-ico:active { transform: scale(0.93); }
+  .tool-ico.on-emerald {
+    background: rgba(16, 185, 129, 0.22);
+    border-color: rgba(16, 185, 129, 0.62);
+    box-shadow: 0 0 10px rgba(16, 185, 129, 0.28);
+  }
+  .tool-ico.on-sky {
+    background: rgba(56, 189, 248, 0.2);
+    border-color: rgba(56, 189, 248, 0.65);
+    box-shadow: 0 0 10px rgba(244, 63, 94, 0.26);
+  }
+  .tool-ico.is-busy { opacity: 0.6; }
+  .tool-ico.is-done { border-color: rgba(16, 185, 129, 0.55); }
+  .tool-ico[data-step]::after {
+    content: attr(data-step);
+    position: absolute;
+    top: 2px;
+    right: 3px;
+    min-width: 12px;
+    height: 12px;
+    padding: 0 3px;
+    border-radius: 99px;
+    background: var(--gold-light);
+    color: #0b1120;
+    font-size: 8.5px;
+    font-weight: 900;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    box-sizing: border-box;
   }
 
   .btn {
@@ -744,32 +795,347 @@
   .modal-title { font-size: 19px; font-weight: 900; color: var(--gold-light); margin: 0 0 8px 0; }
   .modal-desc { font-size: 13.5px; color: #cbd5e1; line-height: 1.55; margin: 0 0 16px 0; }
 
-  /* 원정 지도 그리드 */
-  .map-chapters {
-    display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(130px, 1fr));
+  /* ================= 원정 지도 — 대한민국 정복 지도 ================= */
+  .map-box { max-width: 880px; padding: 18px; }
+  .map-head {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
     gap: 10px;
-    margin: 14px 0;
   }
-  .chap-card {
-    background: rgba(30, 41, 59, 0.85);
-    border: 2px solid rgba(148, 163, 184, 0.22);
-    border-radius: 16px;
-    padding: 12px 8px;
-    text-align: center;
+  .map-sub {
+    font-size: 11.5px;
+    font-weight: 800;
+    color: var(--gold-light);
+    margin-top: 3px;
+  }
+  .admin-btn {
+    border: 1px solid rgba(148, 163, 184, 0.3);
+    background: rgba(30, 41, 59, 0.8);
+    color: var(--text-sub);
+    font-size: 11.5px;
+    font-weight: 800;
+    padding: 7px 11px;
+    border-radius: 10px;
     cursor: pointer;
-    transition: all 0.16s;
+    white-space: nowrap;
+    touch-action: manipulation;
+  }
+  .admin-btn.on {
+    background: linear-gradient(135deg, #f59e0b, #d97706);
+    border-color: #fcd34d;
+    color: #0b1120;
+  }
+  .admin-note {
+    display: none;
+    font-size: 11px;
+    line-height: 1.4;
+    color: #fcd34d;
+    background: rgba(245, 158, 11, 0.12);
+    border: 1px dashed rgba(245, 158, 11, 0.45);
+    border-radius: 10px;
+    padding: 6px 9px;
+    margin: 8px 0 0;
+  }
+  .admin-note.show { display: block; }
+
+  .map-body {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 272px;
+    gap: 12px;
+    margin-top: 10px;
+    align-items: start;
+  }
+  .map-canvas {
     position: relative;
+    align-self: start;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    background:
+      repeating-linear-gradient(0deg, rgba(148, 163, 184, 0.055) 0 1px, transparent 1px 28px),
+      repeating-linear-gradient(90deg, rgba(148, 163, 184, 0.055) 0 1px, transparent 1px 28px),
+      radial-gradient(circle at 50% 35%, rgba(56, 189, 248, 0.12), rgba(15, 23, 42, 0.6) 72%);
+    border: 1px solid rgba(148, 163, 184, 0.16);
+    border-radius: 16px;
+    padding: 6px;
   }
-  .chap-card:hover { border-color: var(--gold); transform: translateY(-2px); }
-  .chap-card.current { border-color: var(--gold); background: rgba(245, 158, 11, 0.15); }
-  .chap-card.cleared { border-color: var(--emerald); }
-  .chap-shard {
-    position: absolute;
-    top: 6px;
-    right: 8px;
-    font-size: 14px;
+  .map-canvas svg {
+    width: min(100%, calc(62dvh * 320 / 402));
+    height: auto;
+    display: block;
   }
+  .kr-region { cursor: pointer; }
+  .kr-region path {
+    fill: #1e293b;
+    stroke: rgba(148, 163, 184, 0.4);
+    stroke-width: 1.1;
+    stroke-linejoin: round;
+    transition: fill 0.18s, stroke 0.18s;
+  }
+  .kr-region:hover path { fill: #2b3a52; }
+  .kr-region.selected path { fill: #33465f; stroke: #fcd34d; stroke-width: 1.2; }
+  .kr-region.cleared path { fill: url(#mg-conquer); stroke: #fcd34d; stroke-width: 1.1; }
+  .kr-region.selected.cleared path { stroke: #ffffff; stroke-width: 1.5; }
+  .kr-label {
+    font-size: 7.6px;
+    font-weight: 800;
+    fill: #dbe6f3;
+    pointer-events: none;
+    text-anchor: middle;
+    dominant-baseline: middle;
+    paint-order: stroke;
+    stroke: rgba(9, 15, 28, 0.78);
+    stroke-width: 2.1px;
+    stroke-linejoin: round;
+  }
+  .kr-region.cleared .kr-label { fill: #0b1120; stroke: rgba(255, 255, 255, 0.5); }
+  .kr-flag {
+    font-size: 10px;
+    pointer-events: none;
+    text-anchor: middle;
+  }
+  .kr-island-label {
+    font-size: 6.5px;
+    font-weight: 700;
+    fill: #7d8ea6;
+    pointer-events: none;
+    text-anchor: middle;
+  }
+  .kr-marker {
+    fill: var(--gold-light);
+    stroke: rgba(11, 17, 32, 0.85);
+    stroke-width: 0.7;
+    pointer-events: none;
+  }
+  .kr-region.cleared .kr-marker { fill: #0b1120; }
+  .kr-hit { fill: transparent; cursor: pointer; }
+  .kr-selring {
+    fill: none;
+    stroke: #fcd34d;
+    stroke-width: 1.1;
+    stroke-dasharray: 2.2 1.6;
+    pointer-events: none;
+  }
+
+  .map-side {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    min-width: 0;
+  }
+  .region-card {
+    background: rgba(30, 41, 59, 0.7);
+    border: 1px solid rgba(148, 163, 184, 0.2);
+    border-radius: 14px;
+    padding: 11px;
+  }
+  .rc-top { display: flex; align-items: center; gap: 9px; }
+  .rc-portrait {
+    width: 46px;
+    height: 46px;
+    flex-shrink: 0;
+    border-radius: 12px;
+    background: radial-gradient(circle at 30% 30%, #334155, #0f172a);
+    border: 1px solid rgba(245, 158, 11, 0.4);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .rc-name { font-size: 12.5px; font-weight: 900; color: var(--gold-light); line-height: 1.3; }
+  .rc-zone { font-size: 10.5px; color: var(--sky); font-weight: 800; margin-top: 1px; }
+  .rc-sub { font-size: 10px; color: var(--text-sub); margin-top: 1px; }
+  .rc-diff { font-size: 11.5px; font-weight: 800; color: #e2e8f0; margin-top: 9px; }
+  .rc-desc { font-size: 10.5px; line-height: 1.4; color: var(--text-sub); margin-top: 3px; word-break: keep-all; }
+  .rc-state {
+    display: inline-block;
+    font-size: 9.5px;
+    font-weight: 900;
+    border-radius: 99px;
+    padding: 2px 7px;
+    margin-top: 8px;
+    border: 1px solid rgba(148, 163, 184, 0.3);
+    color: var(--text-sub);
+  }
+  .rc-state.done { color: #6ee7b7; border-color: rgba(16, 185, 129, 0.5); background: rgba(16, 185, 129, 0.14); }
+  .region-list {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    max-height: 34dvh;
+    overflow-y: auto;
+  }
+  .rl-item {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    width: 100%;
+    padding: 7px 9px;
+    border-radius: 10px;
+    border: 1px solid rgba(148, 163, 184, 0.16);
+    background: rgba(30, 41, 59, 0.55);
+    color: var(--text-main);
+    font-size: 11.5px;
+    font-weight: 700;
+    cursor: pointer;
+    text-align: left;
+    touch-action: manipulation;
+  }
+  .rl-item.sel { border-color: var(--gold-light); background: rgba(245, 158, 11, 0.14); }
+  .rl-item .rl-dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: rgba(148, 163, 184, 0.4);
+    flex-shrink: 0;
+  }
+  .rl-item.cleared .rl-dot { background: var(--emerald); box-shadow: 0 0 6px rgba(16, 185, 129, 0.8); }
+  .rl-item .rl-lv { margin-left: auto; font-size: 10px; font-weight: 900; color: var(--text-sub); white-space: nowrap; }
+  .admin-panel { display: flex; flex-direction: column; gap: 5px; max-height: 34dvh; overflow-y: auto; }
+  .admin-tools { display: flex; gap: 5px; margin-bottom: 2px; }
+  .admin-tools button {
+    flex: 1;
+    font-size: 10px;
+    font-weight: 800;
+    padding: 5px 4px;
+    border-radius: 8px;
+    border: 1px solid rgba(245, 158, 11, 0.35);
+    background: rgba(245, 158, 11, 0.12);
+    color: #fcd34d;
+    cursor: pointer;
+  }
+  .ad-row {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    background: rgba(15, 23, 42, 0.65);
+    border: 1px solid rgba(245, 158, 11, 0.22);
+    border-radius: 10px;
+    padding: 5px 7px;
+  }
+  .ad-row .ad-name {
+    flex: 1;
+    min-width: 0;
+    font-size: 10.5px;
+    font-weight: 800;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .ad-row select {
+    background: rgba(30, 41, 59, 0.95);
+    color: var(--text-main);
+    border: 1px solid rgba(148, 163, 184, 0.3);
+    border-radius: 8px;
+    font-size: 9.5px;
+    font-weight: 700;
+    padding: 4px 1px;
+    max-width: 124px;
+  }
+  .ad-row .ad-clear {
+    width: 26px;
+    height: 26px;
+    flex-shrink: 0;
+    border-radius: 8px;
+    border: 1px solid rgba(148, 163, 184, 0.3);
+    background: rgba(30, 41, 59, 0.8);
+    color: var(--text-sub);
+    font-size: 12px;
+    cursor: pointer;
+    touch-action: manipulation;
+  }
+  .ad-row .ad-clear.on { border-color: rgba(16, 185, 129, 0.6); background: rgba(16, 185, 129, 0.18); color: #6ee7b7; }
+
+  /* 지도 범례 · 난이도 표시 */
+  .map-legend {
+    display: flex;
+    gap: 6px;
+    flex-wrap: wrap;
+    margin: 0;
+  }
+  .map-legend span {
+    font-size: 10.5px;
+    font-weight: 800;
+    padding: 3px 8px;
+    border-radius: 99px;
+    border: 1px solid rgba(148, 163, 184, 0.25);
+    color: var(--text-sub);
+  }
+  .map-legend span.easy { color: #6ee7b7; border-color: rgba(16, 185, 129, 0.45); }
+  .map-legend span.mid { color: #7dd3fc; border-color: rgba(56, 189, 248, 0.45); }
+  .map-legend span.high { color: var(--gold-light); border-color: rgba(245, 158, 11, 0.45); }
+  .map-legend span.boss { color: #fda4af; border-color: rgba(244, 63, 94, 0.45); }
+
+  .lv-badge {
+    font-size: 9.5px;
+    font-weight: 900;
+    color: #0b1120;
+    border-radius: 6px;
+    padding: 1px 5px;
+    background: linear-gradient(135deg, #fcd34d, #f59e0b);
+    white-space: nowrap;
+  }
+  .lv-badge.t-easy { background: linear-gradient(135deg, #6ee7b7, #10b981); }
+  .lv-badge.t-mid { background: linear-gradient(135deg, #7dd3fc, #0ea5e9); }
+  .lv-badge.t-high { background: linear-gradient(135deg, #fcd34d, #f59e0b); }
+  .lv-badge.t-boss { background: linear-gradient(135deg, #fda4af, #f43f5e); color: #fff; }
+  .lv-elo { font-size: 10px; font-weight: 800; color: var(--text-sub); }
+  .lv-bar {
+    display: flex;
+    gap: 2px;
+    align-items: center;
+    margin-top: 6px;
+  }
+  .lv-bar i {
+    width: 100%;
+    height: 4px;
+    border-radius: 2px;
+    background: rgba(148, 163, 184, 0.25);
+  }
+  .lv-bar i.on { background: var(--gold); }
+  .lv-bar.t-mid i.on { background: var(--sky); }
+  .lv-bar.t-easy i.on { background: var(--emerald); }
+  .lv-bar.t-boss i.on { background: var(--crimson); }
+
+  .story-level {
+    font-size: 11.5px;
+    font-weight: 800;
+    color: var(--text-sub);
+    margin: -2px 0 8px 0;
+  }
+
+  /* 기물 점수 현황 (보스 카드) */
+  .score-wrap { display: flex; align-items: center; gap: 6px; flex-shrink: 0; }
+  .score-line { font-size: 10px; font-weight: 800; color: var(--text-sub); white-space: nowrap; }
+  .score-line b { font-size: 12px; color: #e2e8f0; }
+  .score-line b.us { color: #6ee7b7; }
+  .score-line b.them { color: #fda4af; }
+  .mat-row {
+    display: flex;
+    gap: 4px;
+    margin-top: 7px;
+    padding-top: 7px;
+    border-top: 1px solid rgba(148, 163, 184, 0.12);
+  }
+  .mat-chip {
+    flex: 1 1 0;
+    min-width: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 1.5px;
+    background: rgba(30, 41, 59, 0.6);
+    border: 1px solid rgba(148, 163, 184, 0.14);
+    border-radius: 7px;
+    padding: 3px 1px;
+    font-weight: 800;
+    color: #e2e8f0;
+  }
+  .mat-chip .mc-p { font-size: 12px; line-height: 1; }
+  .mat-chip .mc-v { font-size: 8px; color: var(--gold-light); margin-top: -4px; }
+  .mat-chip .mc-n { font-size: 9.5px; color: var(--text-sub); }
+  .mat-chip.empty { opacity: 0.36; }
+
 
   .promo-grid {
     display: grid;
@@ -1008,6 +1374,133 @@
     text-align: left;
   }
 
+  /* ================= 설정 & 도구 안내 모달 ================= */
+  .settings-box {
+    max-width: 520px;
+    text-align: left;
+    padding: 18px;
+  }
+  .set-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    margin-bottom: 6px;
+  }
+  .set-scroll {
+    max-height: 64dvh;
+    overflow-y: auto;
+    padding-right: 2px;
+  }
+  .set-sec-title {
+    font-size: 10.5px;
+    font-weight: 900;
+    letter-spacing: 0.5px;
+    color: var(--sky);
+    text-transform: uppercase;
+    margin: 14px 0 4px;
+  }
+  .set-row {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 9px 0;
+    border-bottom: 1px solid rgba(148, 163, 184, 0.12);
+  }
+  .set-row:last-child { border-bottom: none; }
+  .set-ico {
+    width: 30px;
+    height: 30px;
+    flex-shrink: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 15px;
+    background: rgba(30, 41, 59, 0.85);
+    border: 1px solid rgba(148, 163, 184, 0.2);
+    border-radius: 9px;
+  }
+  .set-txt {
+    flex: 1;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+  }
+  .set-txt b { font-size: 12.5px; font-weight: 800; color: var(--text-main); }
+  .set-txt span { font-size: 11.5px; line-height: 1.4; color: var(--text-sub); }
+  .switch {
+    width: 44px;
+    height: 26px;
+    flex-shrink: 0;
+    border-radius: 99px;
+    border: 1px solid rgba(148, 163, 184, 0.35);
+    background: rgba(51, 65, 85, 0.9);
+    position: relative;
+    cursor: pointer;
+    padding: 0;
+    transition: all 0.16s;
+    touch-action: manipulation;
+  }
+  .switch .knob {
+    position: absolute;
+    top: 2px;
+    left: 2px;
+    width: 20px;
+    height: 20px;
+    border-radius: 50%;
+    background: #e2e8f0;
+    transition: transform 0.16s;
+  }
+  .switch.on {
+    background: linear-gradient(135deg, #10b981, #059669);
+    border-color: #6ee7b7;
+  }
+  .switch.on .knob { transform: translateX(18px); }
+  .theme-seg {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 6px;
+    margin-top: 4px;
+  }
+  .theme-opt {
+    padding: 9px 3px;
+    border-radius: 11px;
+    border: 1px solid rgba(148, 163, 184, 0.22);
+    background: rgba(30, 41, 59, 0.8);
+    color: var(--text-sub);
+    font-size: 11px;
+    font-weight: 800;
+    cursor: pointer;
+    transition: all 0.15s;
+    touch-action: manipulation;
+  }
+  .theme-opt.active {
+    border-color: var(--gold-light);
+    background: rgba(245, 158, 11, 0.18);
+    color: var(--gold-light);
+  }
+  .set-btn-row { display: flex; gap: 6px; }
+  .set-btn-row .btn { min-height: 40px; padding: 8px 6px; font-size: 12px; }
+  .set-sheet-status {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    font-size: 11.5px;
+    color: var(--text-sub);
+    margin: 6px 0 8px;
+  }
+
+  /* 모달이 열려 있으면 토스트는 아래쪽에 띄워 제목을 가리지 않는다 */
+  body:has(.modal-bg.open) #toast {
+    top: auto;
+    bottom: 24px;
+    transform: translateX(-50%) translateY(16px);
+  }
+  body:has(.modal-bg.open) #toast.show {
+    transform: translateX(-50%) translateY(0);
+  }
+
   /* ================= 세로 모드 (아이패드 포트레이트) ================= */
   @media (max-width: 860px) {
     .workspace {
@@ -1017,8 +1510,8 @@
       gap: 8px;
     }
     .board-frame {
-      width: min(calc(100dvh - 310px), 94vw, 560px);
-      height: min(calc(100dvh - 310px), 94vw, 560px);
+      width: min(calc(100dvh - 232px), 94vw, 560px);
+      height: min(calc(100dvh - 232px), 94vw, 560px);
       padding: 8px;
     }
     .brand-sub { display: none; }
@@ -1044,8 +1537,8 @@
     .btn-label-short { display: inline; }
     .workspace { padding: 6px; gap: 6px; }
     .board-frame {
-      width: min(calc(100dvh - 288px), 96vw, 520px);
-      height: min(calc(100dvh - 288px), 96vw, 520px);
+      width: min(calc(100dvh - 214px), 96vw, 520px);
+      height: min(calc(100dvh - 214px), 96vw, 520px);
       padding: 6px;
       border-radius: 14px;
     }
@@ -1055,16 +1548,19 @@
     .boss-portrait { width: 50px; height: 50px; border-radius: 12px; }
     .boss-name { font-size: 13px; }
     .promo-grid { gap: 6px; }
-    .map-chapters { grid-template-columns: repeat(auto-fit, minmax(104px, 1fr)); gap: 7px; }
-    .chap-card { padding: 9px 5px; }
+    .map-body { grid-template-columns: 1fr; }
+    .map-canvas svg { width: min(100%, calc(46dvh * 320 / 402)); }
+    .region-list { max-height: 30dvh; }
+    .admin-panel { max-height: 30dvh; }
+    .map-box { padding: 14px; }
   }
 
   @media (max-width: 360px) {
     .brand-title { font-size: 11px; }
     .top-btn { padding: 5px 6px; }
     .board-frame {
-      width: min(calc(100dvh - 272px), 96vw);
-      height: min(calc(100dvh - 272px), 96vw);
+      width: min(calc(100dvh - 200px), 96vw);
+      height: min(calc(100dvh - 200px), 96vw);
     }
   }
 </style>
@@ -1123,20 +1619,23 @@
           <div class="boss-dialogue" id="boss-dialogue">"헤헤, 별빛 조각은 내 거야! 어라, 내 말이 어디 갔지?"</div>
           <div class="captured-bar">
             <div class="cap-list" id="cap-by-white" title="우리가 잡은 기물"></div>
-            <span class="adv-badge" id="mat-adv">동점</span>
+            <div class="score-wrap">
+              <span class="adv-badge" id="mat-adv">동점</span>
+              <span class="score-line" id="score-line">우리 39 : 39 적</span>
+            </div>
           </div>
+          <div class="mat-row" id="mat-row"></div>
         </div>
 
-        <div class="card" style="margin-top:10px;">
-          <div class="section-hdr">
-            <span>🛡️ 별빛 원정대 협동 도구</span>
-            <button id="btn-restart" style="background:none; border:none; color:var(--sky); font-size:11.5px; font-weight:800; cursor:pointer;">🔄 다시 시작</button>
-          </div>
-          <div class="tools-grid">
-            <button class="btn on-emerald" id="btn-shield">🛡️ 수호 방패 ON</button>
-            <button class="btn" id="btn-hawk">📡 매의 눈 OFF</button>
-            <button class="btn gold" id="btn-hint">💡 아빠 작전 힌트</button>
-            <button class="btn" id="btn-undo">↩️ 한 수 무르기</button>
+        <div class="card toolbar-card" style="margin-top:10px;">
+          <div class="tool-bar">
+            <button class="tool-ico on-emerald" id="btn-shield" title="수호 방패 ON" aria-label="수호 방패" aria-pressed="true">🛡️</button>
+            <button class="tool-ico" id="btn-hawk" title="매의 눈 OFF" aria-label="매의 눈" aria-pressed="false">📡</button>
+            <button class="tool-ico" id="btn-hint" title="아빠 작전 힌트" aria-label="아빠 작전 힌트">💡</button>
+            <button class="tool-ico" id="btn-undo" title="한 수 무르기" aria-label="한 수 무르기">↩️</button>
+            <button class="tool-ico" id="btn-restart" title="이 판 다시 시작" aria-label="다시 시작">🔄</button>
+            <button class="tool-ico" id="btn-save-game" title="시트 저장 &amp; 모봉 코칭 요청" aria-label="시트 저장">☁️</button>
+            <button class="tool-ico" id="btn-settings" title="설정 &amp; 도구 안내" aria-label="설정과 도구 안내">⚙️</button>
           </div>
           <div class="hint-banner" id="hint-banner"></div>
         </div>
@@ -1152,13 +1651,15 @@
         </div>
 
         <div class="card" style="margin-top:10px;">
-          <div class="section-hdr">
+          <div class="section-hdr" style="margin-bottom:6px;">
             <span>☁️ 연대기 &amp; 모봉 코칭</span>
             <span class="cloud-chip" data-cloud-chip="1">미연결</span>
           </div>
-          <button class="btn gold" id="btn-save-game" style="width:100%;">☁️ 시트 저장 &amp; 모봉 코칭 요청</button>
-          <button class="btn" id="btn-coach-notes" style="width:100%; margin-top:6px;">📜 모봉 코치 노트 보기</button>
-          <div class="cloud-note" id="cloud-note">시트 연결 주소(#s=)가 설정되면 대국 기록과 모봉 코칭을 주고받을 수 있어요.</div>
+          <div style="display:flex; gap:6px;">
+            <button class="btn" id="btn-coach-notes" style="flex:1; min-height:38px; padding:8px 6px; font-size:11.5px;">📜 코치 노트</button>
+            <button class="btn" id="btn-sheet-link" style="flex:1; min-height:38px; padding:8px 6px; font-size:11.5px;">🔗 시트 연결</button>
+          </div>
+          <div class="cloud-note" id="cloud-note" style="margin-top:6px;">시트 연결 주소(#s=)가 설정되면 대국 기록과 모봉 코칭을 주고받을 수 있어요.</div>
         </div>
       </div>
 
@@ -1234,20 +1735,41 @@
 
 <div id="toast"></div>
 
-<!-- 모달 1: 원정 지도 -->
+<!-- 모달 1: 대한민국 정복 지도 -->
 <div class="modal-bg" id="modal-map">
-  <div class="modal-box wide">
-    <div style="display:flex; justify-content:space-between; align-items:center; gap:10px;">
-      <h2 class="modal-title" style="margin:0;">🗺️ 아르카디아 별빛 원정 지도</h2>
-      <span style="font-size:13px; font-weight:800; color:var(--gold-light);" id="map-shards-count">✦ 별빛 조각 0 / 5</span>
+  <div class="modal-box wide map-box">
+    <div class="map-head">
+      <div>
+        <h2 class="modal-title" style="margin:0;">🗺️ 대한민국 정복 지도</h2>
+        <div class="map-sub" id="map-shards-count">✦ 정복한 지역 0 / 17</div>
+      </div>
+      <button class="admin-btn" id="btn-admin" aria-pressed="false">👑 관리자</button>
     </div>
-    <p class="modal-desc" style="margin-top:6px;">
-      그림자 마왕 노크티스가 빼앗아 간 5개의 별빛 조각을 되찾아 아르카디아 왕국에 빛을 되돌려주세요! 아빠와 함께 원하는 난이도의 챕터를 자유롭게 선택할 수 있어요.
+    <p class="modal-desc" style="margin-top:8px; margin-bottom:8px;">
+      서울부터 제주까지, 대한민국 17개 시·도에 흩어진 별빛 조각을 되찾아 지도를 밝혀요! 지역을 누른 뒤 <b>출전</b>을 누르면 돼요.
     </p>
-    <div class="map-chapters" id="map-chapters"></div>
-    <div style="display:flex; gap:10px; justify-content:space-between; align-items:center; flex-wrap:wrap; margin-top:12px;">
-      <button class="btn emerald" id="btn-pass-play" style="flex:1; min-width:200px;">🤝 친구/아빠와 2인 대결 (한 화면)</button>
-      <button class="btn" id="btn-close-map">닫기</button>
+    <div class="map-legend">
+      <span class="easy">Lv.1–2 아이용</span>
+      <span class="mid">Lv.3–4 초중급</span>
+      <span class="high">Lv.5–6 아빠급</span>
+      <span class="boss">Lv.7–8 도전</span>
+    </div>
+    <div class="admin-note" id="admin-note">👑 관리자 모드 — 지역별 난이도와 정복 표시를 바꿀 수 있어요. (다시 누르면 잠겨요)</div>
+
+    <div class="map-body">
+      <div class="map-canvas">
+        <svg id="korea-map" viewBox="0 0 320 402" aria-label="대한민국 17개 시·도 정복 지도"></svg>
+      </div>
+      <div class="map-side">
+        <div class="region-card" id="region-card"></div>
+        <div class="region-list" id="region-list"></div>
+        <div class="admin-panel" id="admin-panel" style="display:none;"></div>
+      </div>
+    </div>
+
+    <div style="display:flex; gap:8px; align-items:center; flex-wrap:wrap; margin-top:12px;">
+      <button class="btn emerald" id="btn-pass-play" style="flex:1; min-width:190px;">🤝 친구/아빠와 2인 대결 (한 화면)</button>
+      <button class="btn" id="btn-close-map" style="min-width:90px;">닫기</button>
     </div>
   </div>
 </div>
@@ -1256,8 +1778,9 @@
 <div class="modal-bg" id="modal-story">
   <div class="modal-box">
     <div id="story-portrait" style="width:84px; height:84px; margin:0 auto 10px;"></div>
-    <div style="font-size:12px; font-weight:800; color:var(--sky); margin-bottom:4px;" id="story-chapter-tag">제1장 · 안개 초원</div>
+    <div style="font-size:12px; font-weight:800; color:var(--sky); margin-bottom:4px;" id="story-chapter-tag">제1장 · 서울</div>
     <h2 class="modal-title" id="story-title">허술한 고블린 척후병 '픽스'</h2>
+    <div class="story-level" id="story-level">Lv.1 입문 (~400)</div>
     <p class="modal-desc" id="story-text"></p>
     <div style="background:rgba(16,185,129,0.12); border:1px solid rgba(16,185,129,0.35); border-radius:12px; padding:8px 12px; font-size:12.5px; color:#a7f3d0; margin-bottom:16px;" id="story-lesson"></div>
     <button class="btn gold" id="btn-start-chapter" style="width:100%; font-size:15px;">⚔️ 출전하기!</button>
@@ -1337,6 +1860,77 @@
   </div>
 </div>
 
+<!-- 모달 8: 설정 & 도구 안내 -->
+<div class="modal-bg" id="modal-settings">
+  <div class="modal-box settings-box">
+    <div class="set-head">
+      <h2 class="modal-title" style="margin:0;">⚙️ 설정 &amp; 도구 안내</h2>
+      <button class="top-btn" id="btn-settings-close">닫기</button>
+    </div>
+
+    <div class="set-scroll">
+      <div class="set-sec-title">전투 도구</div>
+
+      <div class="set-row">
+        <span class="set-ico">🛡️</span>
+        <div class="set-txt"><b>수호 방패</b><span>상대가 바로 잡을 수 있는 자리에 두면 한 번 멈춰 세워요.</span></div>
+        <button class="switch" id="sw-shield" role="switch" aria-checked="true" aria-label="수호 방패"><span class="knob"></span></button>
+      </div>
+
+      <div class="set-row">
+        <span class="set-ico">📡</span>
+        <div class="set-txt"><b>매의 눈</b><span>상대가 노리는 우리 말과, 공짜로 잡을 수 있는 적 말을 색으로 표시해요.</span></div>
+        <button class="switch" id="sw-hawk" role="switch" aria-checked="false" aria-label="매의 눈"><span class="knob"></span></button>
+      </div>
+
+      <div class="set-row">
+        <span class="set-ico">💡</span>
+        <div class="set-txt"><b>작전 힌트</b><span>한 번 누르면 움직일 말을, 한 번 더 누르면 갈 칸을 알려줘요.</span></div>
+      </div>
+
+      <div class="set-row">
+        <span class="set-ico">↩️</span>
+        <div class="set-txt"><b>한 수 무르기</b><span>직전 한 수를 되둘려 다시 생각하게 해요.</span></div>
+      </div>
+
+      <div class="set-row">
+        <span class="set-ico">🔄</span>
+        <div class="set-txt"><b>다시 시작</b><span>같은 보스와 판을 처음부터 다시 시작해요.</span></div>
+      </div>
+
+      <div class="set-row">
+        <span class="set-ico">☁️</span>
+        <div class="set-txt"><b>시트 저장 &amp; 모봉 코칭</b><span>이 대국의 기보를 구글 시트에 저장하고 모봉 코칭을 요청해요.</span></div>
+      </div>
+
+      <div class="set-sec-title">화면 &amp; 소리</div>
+      <div class="theme-seg" id="theme-seg">
+        <button class="theme-opt" data-t="0">왕실 원목</button>
+        <button class="theme-opt" data-t="1">에메랄드 성채</button>
+        <button class="theme-opt" data-t="2">별빛 대리석</button>
+      </div>
+      <div class="set-row" style="border-bottom:none; margin-top:4px;">
+        <span class="set-ico">🔊</span>
+        <div class="set-txt"><b>소리</b><span>이동·잡기·승리 효과음을 켜거나 꺼요.</span></div>
+        <button class="switch on" id="sw-sound" role="switch" aria-checked="true" aria-label="소리"><span class="knob"></span></button>
+      </div>
+
+      <div class="set-sec-title">구글 시트 연대기</div>
+      <div class="set-sheet-status">
+        <span>연결 상태</span>
+        <span class="cloud-chip" data-cloud-chip="1">미연결</span>
+      </div>
+      <input class="modal-input" id="settings-sheet-url" type="url" inputmode="url" autocomplete="off" spellcheck="false" placeholder="https://script.google.com/macros/s/.../exec">
+      <div class="set-btn-row">
+        <button class="btn gold" id="btn-settings-sheet-save" style="flex:1;">연결하기</button>
+        <button class="btn" id="btn-settings-sheet-help" style="flex:1;">연결 안내</button>
+      </div>
+      <button class="btn" id="btn-settings-coach" style="width:100%; margin-top:6px; min-height:40px; font-size:12px;">📜 모봉 코치 노트 열기</button>
+      <p class="modal-note">주소를 넣으면 이 기기에만 저장되고, 진행도·대국 기록·코칭이 시트와 맞춰져요. 앱 주소 끝에 <code>#s=웹앱주소</code>를 붙여 열어도 연결돼요.</p>
+    </div>
+  </div>
+</div>
+
 <script>
 /* ============================================================================
    1. Web Audio API 합성 사운드 (외부 파일 없음)
@@ -1366,6 +1960,7 @@ const SFX = (() => {
   }
   return {
     toggle() { muted = !muted; return muted; },
+    isMuted: () => muted,
     move() { play(240, 0.06, 'triangle', 0.16); play(340, 0.04, 'sine', 0.09, 0.02); },
     capture() { play(160, 0.11, 'sawtooth', 0.14); play(110, 0.13, 'triangle', 0.18, 0.03); },
     check() { play(587, 0.11, 'square', 0.09); play(880, 0.16, 'square', 0.09, 0.1); },
@@ -1476,61 +2071,380 @@ const PIECE_KR = { p: '폰', n: '나이트', b: '비숍', r: '룩', q: '퀸', k:
    ============================================================================ */
 const CHAPTERS = [
   {
-    id: 1, level: 1, zone: '제1장 · 안개 초원',
-    name: "고블린 척후병 '픽스'", role: 'Lv.1 입문 · 안개 초원의 수호자',
-    story: '평화롭던 아르카디아 별빛 왕국의 왕관에서 5개의 별빛 조각이 사라졌어요! 첫 번째 조각은 안개 초원의 덜렁이 고블린 픽스가 들고 도망쳤대요. 아빠와 힘을 합쳐 첫 조각을 되찾아 볼까요?',
+    id: 1, level: 1, elo: 400, tier: '입문', region: '서울', sub: '대한민국의 수도',
+    zone: '서울', area: '별빛 성문',
+    name: "고블린 척후병 '픽스'",
+    role: 'Lv.1 입문 (~400) · 성문 앞의 덜렁이',
+    diff: '말 움직임 익히기 · 거의 랜덤',
+    story: '아르카디아 별빛 왕관에서 17개의 별빛 조각이 사라져 온 나라에 흩어졌어요! 첫 조각은 서울 성문 밖에서 덜렁이 고블린 픽스가 들고 도망쳤대요. 아빠와 힘을 합쳐 첫 조각을 되찾아 볼까요?',
     lesson: '🎯 오늘의 작전: 상대가 지켜주지 않는 공짜 기물을 잡고, 우리 말을 안전한 곳에 두기!',
     introLine: '히히, 별빛 조각은 내 거야! 어라, 내 말이 어디 갔지?',
     hitLines: ['으악! 깜빡하고 안 지켰네!', '우와, 꼬마 용사 매의 눈이네!', '앗 따가워! 아빠가 도와준 거지?!'],
     goodLines: ['헤헤, 이건 내가 낼름 가져갈게!', '조심해야지~ 내가 잡았다!'],
-    epilogue: '픽스가 별빛 조각을 떨어뜨리고 줄행랑쳤어요! 첫 번째 [초원의 별빛 조각]이 빛나기 시작합니다!',
+    epilogue: '픽스가 별빛 조각을 떨어뜨리고 줄행랑쳤어요! 첫 번째 [서울의 별빛 조각]이 빛나기 시작합니다!',
     svg: `<svg viewBox="0 0 80 80" width="100%" height="100%"><path d="M14 38 L4 24 L20 28 Z M66 38 L76 24 L60 28 Z" fill="#4ade80" stroke="#14532d" stroke-width="3"/><circle cx="40" cy="43" r="22" fill="#4ade80" stroke="#14532d" stroke-width="3"/><circle cx="31" cy="39" r="4.5" fill="#fef08a" stroke="#14532d" stroke-width="2"/><circle cx="49" cy="39" r="4.5" fill="#fef08a" stroke="#14532d" stroke-width="2"/><circle cx="31" cy="39" r="1.8" fill="#0f172a"/><circle cx="49" cy="39" r="1.8" fill="#0f172a"/><path d="M30 53 Q40 60 50 53" stroke="#14532d" stroke-width="3" fill="none" stroke-linecap="round"/></svg>`
   },
   {
-    id: 2, level: 2, zone: '제2장 · 속삭이는 숲',
-    name: "여우 술사 '루나'", role: 'Lv.2 초급 · 숲의 장난꾸러기 마법사',
-    story: '속삭이는 숲에 들어서자 은빛 꼬리를 흔드는 여우 술사 루나가 나타났어요! 루나는 나이트를 폴짝폴짝 뛰게 하는 걸 좋아해요. 중앙을 차지하고 우리 기물을 잘 지켜내요!',
+    id: 2, level: 2, elo: 550, tier: '새싹', region: '경기', sub: '과천이 있는 경기도',
+    zone: '경기', area: '안개 초원',
+    name: "여우 술사 '루나'",
+    role: 'Lv.2 새싹 (~550) · 초원의 장난꾸러기',
+    diff: '공짜 말만 가끔 잡기 · 실수 찾기',
+    story: '과천이 있는 경기도의 안개 초원에서 은빛 꼬리를 휘두르는 여우 술사 루나가 나타났어요! 루나는 나이트를 폴짝폴짝 뛰게 하는 걸 좋아해요. 중앙을 차지하고 우리 기물을 잘 지켜내요!',
     lesson: '🎯 오늘의 작전: 체스판 한가운데(중앙)를 차지하고, 내 기물이 공격받지 않는지 살피기!',
     introLine: '후후~ 내 나이트 마법을 따라올 수 있을까?',
     hitLines: ['어머! 내 마법 기물이!', '용사와 아빠의 호흡이 대단한걸?', '흥, 다음엔 안 당할 거야!'],
     goodLines: ['호호, 여우의 재빠른 반격이야!', '빈틈을 발견했어!'],
-    epilogue: '루나가 고개를 끄덕이며 두 번째 [숲의 별빛 조각]을 돌려주었어요! "대단한 팀워크야!"',
+    epilogue: '루나가 고개를 끄덕이며 두 번째 [경기의 별빛 조각]을 돌려주었어요!',
     svg: `<svg viewBox="0 0 80 80" width="100%" height="100%"><path d="M18 34 L14 10 L34 24 Z M62 34 L66 10 L46 24 Z" fill="#fb923c" stroke="#7c2d12" stroke-width="3"/><path d="M16 44 C16 26 26 20 40 20 C54 20 64 26 64 44 C64 56 50 66 40 66 C30 66 16 56 16 44 Z" fill="#fb923c" stroke="#7c2d12" stroke-width="3"/><path d="M22 48 Q40 66 58 48 Q40 54 22 48 Z" fill="#fff7ed"/><circle cx="31" cy="40" r="3.5" fill="#1e293b"/><circle cx="49" cy="40" r="3.5" fill="#1e293b"/><polygon points="37,49 43,49 40,53" fill="#1e293b"/></svg>`
   },
   {
-    id: 3, level: 3, zone: '제3장 · 서리 협곡',
-    name: "강철 기사 '브론즈 가디언'", role: 'Lv.3 중급 · 서리 협곡의 수문장',
-    story: '차가운 눈보라가 부는 서리 협곡! 그림자 마법에 걸린 왕실의 강철 기사 브론즈 가디언이 길을 막고 있어요. 기물의 점수를 잘 비교하고 팀워크로 방패를 뚫어내요!',
+    id: 11, level: 2, elo: 550, tier: '새싹', region: '세종', sub: '새로 지은 행정수도',
+    zone: '세종', area: '새벽 정원',
+    name: "부엉이 서기관 '세이지'",
+    role: 'Lv.2 새싹 (~550) · 정원의 기록관',
+    diff: '공짜 말만 가끔 잡기 · 실수 찾기',
+    story: '세종의 새벽 정원에서 부엉이 서기관 세이지가 세 번째 조각을 장부에 적어 두고 숨겼어요. 세이지는 규칙을 아주 좋아해서, 말이 지켜지지 않으면 콕 집어 알려줘요!',
+    lesson: '🎯 오늘의 작전: 말마다 움직이는 방법이 다르다는 걸 하나씩 확인하며 두기!',
+    introLine: '부엉부엉. 규칙을 어긴 수는 장부에 적어 두겠네.',
+    hitLines: ['부엉! 장부에 적힐 일이군.', '정확한 수였네!', '눈을 감았는데도 다 보였어!'],
+    goodLines: ['규칙대로라면 이건 내 것이네.', '한 수 늦었군.'],
+    epilogue: '세이지가 장부를 덮으며 세 번째 [세종의 별빛 조각]을 건넸어요!',
+    svg: `<svg viewBox="0 0 80 80" width="100%" height="100%"><path d="M14 30 L20 12 L34 22 Z M66 30 L60 12 L46 22 Z" fill="#a78bfa" stroke="#4c1d95" stroke-width="3"/><ellipse cx="40" cy="46" rx="24" ry="24" fill="#c4b5fd" stroke="#4c1d95" stroke-width="3"/><circle cx="31" cy="42" r="8" fill="#f8fafc" stroke="#4c1d95" stroke-width="2.5"/><circle cx="49" cy="42" r="8" fill="#f8fafc" stroke="#4c1d95" stroke-width="2.5"/><circle cx="31" cy="42" r="3.4" fill="#1e1b4b"/><circle cx="49" cy="42" r="3.4" fill="#1e1b4b"/><path d="M40 52 L36 57 L44 57 Z" fill="#f59e0b" stroke="#4c1d95" stroke-width="1.5"/></svg>`
+  },
+  {
+    id: 9, level: 3, elo: 700, tier: '초급', region: '인천', sub: '서해 항구 도시',
+    zone: '인천', area: '달빛 항구',
+    name: "항구 갈매기 '마린'",
+    role: 'Lv.3 초급 (~700) · 부두의 길잡이',
+    diff: '1수 앞 보기 · 잦은 빈틈',
+    story: '인천 달빛 항구의 부두 위에서 갈매기 마린이 네 번째 조각을 부리에 물고 빙글빙글 돌아요. 배가 오가듯 빠르게 움직이지만, 가끔 착륙을 잊어버려요!',
+    lesson: '🎯 오늘의 작전: 상대가 방금 둔 수를 보고, 그 말이 어디를 노리는지 찾아보기!',
+    introLine: '끼룩! 내 항구에서 조각을 가져가려면 날개를 이겨야 해!',
+    hitLines: ['끼익! 깃털이 뽑혔어!', '빠르다고 다가 아니군!', '부두로 후퇴!'],
+    goodLines: ['끼룩! 이건 내 cargo야!', '항구는 내가 지킨다!'],
+    epilogue: '마린이 조각을 부두에 내려놓고 하늘로 날아올랐어요! 네 번째 [인천의 별빛 조각]!',
+    svg: `<svg viewBox="0 0 80 80" width="100%" height="100%"><path d="M18 42 C8 36 4 24 10 18 C18 24 22 34 22 42 Z M62 42 C72 36 76 24 70 18 C62 24 58 34 58 42 Z" fill="#cbd5e1" stroke="#334155" stroke-width="2.5"/><path d="M40 20 C54 20 64 32 64 46 C64 58 54 66 40 66 C26 66 16 58 16 46 C16 32 26 20 40 20 Z" fill="#e2e8f0" stroke="#334155" stroke-width="3"/><circle cx="32" cy="40" r="3.4" fill="#0f172a"/><circle cx="48" cy="40" r="3.4" fill="#0f172a"/><polygon points="35,48 45,48 40,55" fill="#fb923c" stroke="#7c2d12" stroke-width="2"/><path d="M40 12 L44 21 L36 21 Z" fill="#38bdf8" stroke="#334155" stroke-width="2"/></svg>`
+  },
+  {
+    id: 6, level: 3, elo: 700, tier: '초급', region: '강원', sub: '태백산맥과 눈의 고장',
+    zone: '강원', area: '이끼 골짜기',
+    name: "이끼 도마뱀 '모스'",
+    role: 'Lv.3 초급 (~700) · 골짜기의 느긋한 파수꾼',
+    diff: '1수 앞 보기 · 잦은 빈틈',
+    story: '강원 이끼 골짜기에서 낮잠을 자던 도마뱀 모스가 다섯 번째 조각을 꼬리에 감고 숨어 있어요. 느릿느릿 움직이지만, 방심하면 우리 폰을 살금살금 잡아가요!',
+    lesson: '🎯 오늘의 작전: 내가 둔 다음 상대가 무엇을 잡을 수 있는지 한 수만 더 생각해 보기!',
+    introLine: '...하암. 별빛 조각은 내 이끼 밑에 있다구. 가져가 보시지.',
+    hitLines: ['깜짝이야! 내 이끼가!', '느긋했는데 네가 더 빨랐구나!', '으윽, 꼬리가 아파!'],
+    goodLines: ['스르륵~ 폰 하나는 내 거야.', '낮잠 자다가도 잡을 건 잡는다구.'],
+    epilogue: '모스가 꼬리를 흔들며 다섯 번째 [강원의 별빛 조각]을 넘겨줬어요!',
+    svg: `<svg viewBox="0 0 80 80" width="100%" height="100%"><path d="M12 58 C6 46 14 32 28 30 L50 28 C64 28 70 38 68 48 C66 60 54 64 44 64 L24 66 C18 66 14 63 12 58 Z" fill="#84cc16" stroke="#365314" stroke-width="3"/><path d="M14 58 C6 60 4 50 10 46" stroke="#365314" stroke-width="3" fill="none" stroke-linecap="round"/><circle cx="56" cy="42" r="6" fill="#fef9c3" stroke="#365314" stroke-width="2"/><circle cx="56" cy="42" r="2.4" fill="#0f172a"/><path d="M28 30 L29 21 L36 28 M39 28 L44 19 L48 27" fill="#65a30d" stroke="#365314" stroke-width="2.5" stroke-linejoin="round"/><path d="M30 53 Q40 58 50 51" stroke="#365314" stroke-width="2.5" fill="none" stroke-linecap="round"/></svg>`
+  },
+  {
+    id: 10, level: 4, elo: 850, tier: '초중급', region: '대전', sub: '과학과 연구의 도시',
+    zone: '대전', area: '톱니 실험실',
+    name: "실험실 로봇 '캡틴 코그'",
+    role: 'Lv.4 초중급 (~850) · 연구소의 계산기',
+    diff: '1수 앞 보기 · 가끔 실수',
+    story: '대전의 톱니 실험실에서 로봇 캡틴 코그가 여섯 번째 조각을 계산기에 넣고 잠가 버렸어요. 코그는 수를 아주 꼼꼼히 세지만, 가끔 기름이 말라 계산이 어긋나요!',
+    lesson: '🎯 오늘의 작전: 기물 점수를 세어 보고, 손해 보는 교환인지 확인하기!',
+    introLine: '삐빅. 계산 결과, 너희 승률은 0.1퍼센트다.',
+    hitLines: ['삐빅! 계산이 틀렸다!', '예상 밖의 수다!', '회로에 과부하!'],
+    goodLines: ['삐빅. 이 교환은 내 이득이다.', '계산대로다.'],
+    epilogue: '코그의 머리 위 전구가 꺼지며 여섯 번째 [대전의 별빛 조각]이 나왔어요!',
+    svg: `<svg viewBox="0 0 80 80" width="100%" height="100%"><rect x="12" y="36" width="6" height="14" rx="3" fill="#64748b" stroke="#1e293b" stroke-width="2"/><rect x="62" y="36" width="6" height="14" rx="3" fill="#64748b" stroke="#1e293b" stroke-width="2"/><rect x="18" y="26" width="44" height="40" rx="10" fill="#94a3b8" stroke="#1e293b" stroke-width="3"/><rect x="24" y="34" width="32" height="16" rx="5" fill="#0f172a"/><circle cx="33" cy="42" r="4" fill="#38bdf8"/><circle cx="47" cy="42" r="4" fill="#38bdf8"/><rect x="30" y="56" width="20" height="5" rx="2.5" fill="#1e293b"/><path d="M40 26 V20" stroke="#1e293b" stroke-width="3"/><circle cx="40" cy="16" r="5" fill="#f59e0b" stroke="#78350f" stroke-width="2"/></svg>`
+  },
+  {
+    id: 3, level: 4, elo: 850, tier: '초중급', region: '충북', sub: '내륙 한가운데',
+    zone: '충북', area: '서리 협곡',
+    name: "강철 기사 '브론즈 가디언'",
+    role: 'Lv.4 초중급 (~850) · 협곡의 수문장',
+    diff: '1수 앞 보기 · 가끔 실수',
+    story: '충북 서리 협곡에 눈보라가 몰아쳐요! 그림자 마법에 걸린 왕실의 강철 기사 브론즈 가디언이 일곱 번째 조각을 지키고 있어요. 기물의 점수를 잘 비교하고 팀워크로 방패를 뚫어내요!',
     lesson: '🎯 오늘의 작전: 캐슬링으로 왕을 지키고, 우리 기물 여러 개가 함께 공격하기!',
     introLine: '강철의 방패를 뚫을 전략을 보여라, 별빛 원정대여!',
     hitLines: ['크윽! 정교한 팀워크로군!', '방패에 금이 가고 있다!', '훌륭한 공격이다, 용사!'],
     goodLines: ['기사의 일격을 받아라!', '단단한 수비 후 반격이다!'],
-    epilogue: '어둠의 마법이 풀리며 브론즈 가디언이 경례합니다! 세 번째 [서리의 별빛 조각]을 되찾았어요!',
+    epilogue: '어둠의 마법이 풀리며 브론즈 가디언이 경례합니다! 일곱 번째 [충북의 별빛 조각]!',
     svg: `<svg viewBox="0 0 80 80" width="100%" height="100%"><path d="M20 28 C20 14 60 14 60 28 V58 C60 64 50 68 40 68 C30 68 20 64 20 58 Z" fill="#94a3b8" stroke="#1e293b" stroke-width="3"/><rect x="37" y="8" width="6" height="16" rx="2" fill="#38bdf8"/><rect x="24" y="34" width="32" height="10" rx="4" fill="#0f172a"/><circle cx="32" cy="39" r="2.8" fill="#38bdf8"/><circle cx="48" cy="39" r="2.8" fill="#38bdf8"/><path d="M28 54 H52" stroke="#334155" stroke-width="3" stroke-linecap="round"/></svg>`
   },
   {
-    id: 4, level: 4, zone: '제4장 · 화산 요새',
-    name: "흑요석 책략가 '드라코 백작'", role: 'Lv.4 상급 · 마왕군의 참모',
-    story: '붉은 용암이 흐르는 화산 요새의 지휘관 드라코 백작이에요. 한 번에 두 기물을 노리는 포크와 날카로운 반격을 잘 써요. 아빠와 2수 앞을 함께 내다보며 맞서 싸워요!',
+    id: 15, level: 4, elo: 850, tier: '초중급', region: '대구', sub: '분지의 사과 도시',
+    zone: '대구', area: '사과 과수원',
+    name: "사과 도둑 '애플핏'",
+    role: 'Lv.4 초중급 (~850) · 과수원의 말썽꾸러기',
+    diff: '1수 앞 보기 · 가끔 실수',
+    story: '대구 사과 과수원에서 여덟 번째 조각을 사과 바구니에 섞어 놓은 사과 도둑 애플핏! 달콤한 걸 좋아해서, 좋아 보이는 기물은 꼭 한 입 베어 물려고 달려들어요.',
+    lesson: '🎯 오늘의 작전: 상대가 좋아할 만한 먹잇감(기물)을 함정으로 바꿔 보기!',
+    introLine: '냠냠! 이 사과는 내 거야. 아, 별빛 조각도 내 거지!',
+    hitLines: ['앙! 내 사과가!', '이건 너무 매워!', '한 입만 더 먹으려다 큰일 날 뻔했네!'],
+    goodLines: ['냠! 이 기물은 맛있다!', '달콤한 빈틈이다!'],
+    epilogue: '애플핏이 사과를 떨어뜨리며 여덟 번째 [대구의 별빛 조각]을 툭 내놓았어요!',
+    svg: `<svg viewBox="0 0 80 80" width="100%" height="100%"><path d="M26 30 L22 16 L36 26 Z M54 30 L58 16 L44 26 Z" fill="#f9a8d4" stroke="#831843" stroke-width="2.5"/><circle cx="40" cy="46" r="20" fill="#f472b6" stroke="#831843" stroke-width="3"/><circle cx="33" cy="44" r="3.4" fill="#0f172a"/><circle cx="47" cy="44" r="3.4" fill="#0f172a"/><path d="M34 54 Q40 58 46 54" stroke="#831843" stroke-width="2.5" fill="none" stroke-linecap="round"/><circle cx="64" cy="60" r="9" fill="#ef4444" stroke="#7f1d1d" stroke-width="2.5"/><path d="M64 51 C64 47 67 45 69 45" stroke="#166534" stroke-width="2.5" fill="none" stroke-linecap="round"/></svg>`
+  },
+  {
+    id: 12, level: 5, elo: 1000, tier: '중급', region: '충남', sub: '서해 갯벌과 사과',
+    zone: '충남', area: '모래 해변',
+    name: "모래 게 '클램프'",
+    role: 'Lv.5 중급 (~1000) · 갯벌의 집게',
+    diff: '2수 앞 보기 · 가끔 실수',
+    story: '충남 모래 해변의 갯벌에서 아홉 번째 조각을 모래 밑에 묻어 둔 모래 게 클램프! 집게로 두 기물을 동시에 노리는 걸 아주 좋아해요. 모래 위 발자국을 잘 보면 클램프의 계획이 보여요.',
+    lesson: '🎯 오늘의 작전: 상대가 두 기물을 동시에 노리는지(포크) 한 번 더 확인하기!',
+    introLine: '집게집게! 모래 밑에 뭐가 있는지 궁금하지?',
+    hitLines: ['집게가 부러질 뻔했어!', '모래가 다 쓸려갔네!', '이런, 발자국을 들켰어!'],
+    goodLines: ['집게로 두 개를 한 번에!', '갯벌은 내 영역이야!'],
+    epilogue: '클램프가 모래를 털며 아홉 번째 [충남의 별빛 조각]을 내밀었어요!',
+    svg: `<svg viewBox="0 0 80 80" width="100%" height="100%"><path d="M22 40 C10 36 8 22 18 20 C26 18 28 30 26 38 Z M58 40 C70 36 72 22 62 20 C54 18 52 30 54 38 Z" fill="#fca5a5" stroke="#7f1d1d" stroke-width="2.5"/><ellipse cx="40" cy="48" rx="20" ry="16" fill="#f87171" stroke="#7f1d1d" stroke-width="3"/><circle cx="33" cy="44" r="3.2" fill="#0f172a"/><circle cx="47" cy="44" r="3.2" fill="#0f172a"/><path d="M32 56 Q40 61 48 56" stroke="#7f1d1d" stroke-width="2.5" fill="none" stroke-linecap="round"/><path d="M28 62 L24 68 M52 62 L56 68" stroke="#7f1d1d" stroke-width="3" stroke-linecap="round"/></svg>`
+  },
+  {
+    id: 4, level: 5, elo: 1000, tier: '중급', region: '전북', sub: '노을 지는 들판',
+    zone: '전북', area: '화염 들판',
+    name: "흑요석 책략가 '드라코 백작'",
+    role: 'Lv.5 중급 (~1000) · 마왕군의 참모',
+    diff: '2수 앞 보기 · 가끔 실수',
+    story: '전북 화염 들판의 지휘관 드라코 백작이 열 번째 조각을 들고 있어요. 한 번에 두 기물을 노리는 포크와 날카로운 반격을 잘 써요. 아빠와 2수 앞을 함께 내다보며 맞서 싸워요!',
     lesson: '🎯 오늘의 작전: 내가 두면 상대가 어디로 반격할지 한 번 더 생각해 보기!',
     introLine: '후후, 여기까지 오다니 제법이군. 내 전술을 막아낼 수 있을까?',
     hitLines: ['뭣이?! 내 함정을 간파하다니!', '놀라운 수읽기군!', '아빠와 아들의 호흡이 무섭구나!'],
     goodLines: ['함정에 걸렸구나!', '흑요석의 전략은 빈틈이 없다!'],
-    epilogue: '드라코 백작이 망토를 휘날리며 물러납니다! 네 번째 [화염의 별빛 조각]이 원정대의 품으로!',
+    epilogue: '드라코 백작이 망토를 휘날리며 물러납니다! 열 번째 [전북의 별빛 조각]이 원정대의 품으로!',
     svg: `<svg viewBox="0 0 80 80" width="100%" height="100%"><path d="M22 24 L10 8 L32 18 Z M58 24 L70 8 L48 18 Z" fill="#f59e0b" stroke="#78350f" stroke-width="2.5"/><circle cx="40" cy="44" r="22" fill="#7c2d12" stroke="#f59e0b" stroke-width="3"/><path d="M26 39 L36 43 L26 45 Z M54 39 L44 43 L54 45 Z" fill="#fde047"/><path d="M30 55 Q40 50 50 55" stroke="#fca5a5" stroke-width="3" fill="none" stroke-linecap="round"/></svg>`
   },
   {
-    id: 5, level: 5, zone: '제5장 · 그림자 성채',
-    name: "그림자 마왕 '노크티스'", role: 'Lv.5 최종 보스 · 어둠의 군주',
-    story: '드디어 마지막 결전! 그림자 성채의 꼭대기에서 마왕 노크티스가 마지막 별빛 조각을 쥐고 기다리고 있어요. 지금까지 배운 모든 전략으로 아르카디아 왕국을 구해내요!',
+    id: 13, level: 5, elo: 1000, tier: '중급', region: '광주', sub: '무등산의 도시',
+    zone: '광주', area: '무등 숲',
+    name: "무등산 호랑이 '호랑'",
+    role: 'Lv.5 중급 (~1000) · 숲의 대장',
+    diff: '2수 앞 보기 · 가끔 실수',
+    story: '광주 무등 숲의 대장, 호랑이 호랑이 열한 번째 조각을 나무 위에 올려 두었어요. 힘은 세지만 영리하기도 해서, 한 번 노리면 두 수 앞까지 계산해요. 정면 승부보다 지혜가 필요해요!',
+    lesson: '🎯 오늘의 작전: 힘으로 밀기보다, 안전한 곳에서 하나씩 이득 챙기기!',
+    introLine: '어흥! 내 숲에 들어온 용기, 칭찬해 주지.',
+    hitLines: ['어흥?! 내 발톱이 미끄러졌다!', '영리한 녀석이군!', '숲이 흔들린다!'],
+    goodLines: ['호랑의 한 수는 무겁다!', '이 숲에서 내 말을 피할 수 없어!'],
+    epilogue: '호랑이 나무에서 내려와 열한 번째 [광주의 별빛 조각]을 넘겨주었어요!',
+    svg: `<svg viewBox="0 0 80 80" width="100%" height="100%"><path d="M24 30 L30 18 L36 28 Z M56 30 L50 18 L44 28 Z" fill="#fdba74" stroke="#7c2d12" stroke-width="2.5"/><circle cx="40" cy="44" r="22" fill="#fb923c" stroke="#7c2d12" stroke-width="3"/><path d="M22 34 L31 38 M58 34 L49 38 M40 24 V31" stroke="#7c2d12" stroke-width="3" stroke-linecap="round"/><circle cx="32" cy="44" r="3.6" fill="#0f172a"/><circle cx="48" cy="44" r="3.6" fill="#0f172a"/><path d="M36 52 L44 52 L40 57 Z" fill="#7c2d12"/><path d="M30 58 Q40 64 50 58" stroke="#7c2d12" stroke-width="2.5" fill="none" stroke-linecap="round"/></svg>`
+  },
+  {
+    id: 14, level: 6, elo: 1200, tier: '중상급', region: '전남', sub: '섬이 많은 남쪽 바다',
+    zone: '전남', area: '푸른 바다',
+    name: "바다뱀 '쿠라'",
+    role: 'Lv.6 중상급 (~1200) · 섬 사이의 뱀',
+    diff: '2수 앞 보기 · 반격 계산',
+    story: '전남의 섬 사이 푸른 바다에서 바다뱀 쿠라가 열두 번째 조각을 감고 있어요. 물결처럼 구불구불 움직이며 반격을 준비해요. 쿠라의 꼬리가 어디로 향하는지 잘 보세요!',
+    lesson: '🎯 오늘의 작전: 상대 기물의 이동 방향을 미리 읽고, 그 길을 막거나 피하기!',
+    introLine: '스으윽... 내 물결을 따라올 수 있겠나?',
+    hitLines: ['스으윽! 비늘이 떨린다!', '물결이 흔들렸어!', '이런, 꼬리를 밟혔네!'],
+    goodLines: ['내 물결에 휩쓸려라!', '섬과 섬 사이는 내 영역!'],
+    epilogue: '쿠라가 물결을 가르며 열두 번째 [전남의 별빛 조각]을 밀어 보냈어요!',
+    svg: `<svg viewBox="0 0 80 80" width="100%" height="100%"><path d="M10 64 C22 50 34 58 40 48 C46 38 36 30 46 24 C54 19 62 24 64 32" stroke="#2dd4bf" stroke-width="11" fill="none" stroke-linecap="round"/><path d="M10 64 C22 50 34 58 40 48 C46 38 36 30 46 24 C54 19 62 24 64 32" stroke="#0f766e" stroke-width="2.5" fill="none" stroke-linecap="round"/><circle cx="58" cy="26" r="10" fill="#2dd4bf" stroke="#0f766e" stroke-width="3"/><circle cx="55" cy="24" r="2.4" fill="#0f172a"/><circle cx="62" cy="24" r="2.4" fill="#0f172a"/></svg>`
+  },
+  {
+    id: 7, level: 6, elo: 1200, tier: '중상급', region: '경북', sub: '천년 고도의 땅',
+    zone: '경북', area: '천둥 봉우리',
+    name: "폭풍 매사냥꾼 '제피르'",
+    role: 'Lv.6 중상급 (~1200) · 하늘의 사냥꾼',
+    diff: '2수 앞 보기 · 반격 계산',
+    story: '경북 천둥 봉우리의 하늘을 지키는 폭풍 매사냥꾼 제피르가 열세 번째 조각을 발톱에 쥐고 있어요. 높은 곳에서 내려다보며 반격의 기회만 노려요. 두 수 앞을 내다보며 싸워요!',
+    lesson: '🎯 오늘의 작전: 내 수 뒤 상대의 반격까지 계산하고, 위험한 기물은 먼저 지켜주기!',
+    introLine: '끼에에엑! 천둥보다 빠른 내 발톱을 피할 수 있겠나?',
+    hitLines: ['끼익! 날개가 저려!', '네가 나보다 높이 날 줄이야!', '천둥이 흔들린다...!'],
+    goodLines: ['급강하! 이건 내 먹이다!', '하늘에서 내려다보면 다 보인다!'],
+    epilogue: '제피르가 천둥 소리와 함께 열세 번째 [경북의 별빛 조각]을 떨어뜨렸어요!',
+    svg: `<svg viewBox="0 0 80 80" width="100%" height="100%"><path d="M18 42 C8 36 4 24 8 18 C16 24 20 32 20 40 Z M62 42 C72 36 76 24 72 18 C64 24 60 32 60 40 Z" fill="#7dd3fc" stroke="#0c4a6e" stroke-width="2.5"/><path d="M40 18 C52 18 60 28 60 42 C60 56 50 66 40 66 C30 66 20 56 20 42 C20 28 28 18 40 18 Z" fill="#38bdf8" stroke="#0c4a6e" stroke-width="3"/><circle cx="32" cy="38" r="3.6" fill="#0f172a"/><circle cx="48" cy="38" r="3.6" fill="#0f172a"/><polygon points="34,46 46,46 40,55" fill="#f59e0b" stroke="#0c4a6e" stroke-width="2"/><path d="M40 10 L45 19 L35 19 Z" fill="#fcd34d" stroke="#0c4a6e" stroke-width="2"/></svg>`
+  },
+  {
+    id: 16, level: 6, elo: 1200, tier: '중상급', region: '울산', sub: '산업의 불꽃 도시',
+    zone: '울산', area: '용광로',
+    name: "용광로 골렘 '파이로'",
+    role: 'Lv.6 중상급 (~1200) · 공장의 거인',
+    diff: '2수 앞 보기 · 반격 계산',
+    story: '울산 용광로에서 돌로 된 거인 파이로가 열네 번째 조각을 불 속에 넣고 지키고 있어요. 무겁고 단단해서 정면으로 밀기 어려워요. 불꽃이 잦아드는 순간을 노려야 해요!',
+    lesson: '🎯 오늘의 작전: 상대의 강한 점을 피하고, 약한 곳을 찾아 집중 공격하기!',
+    introLine: '우우웅... 뜨거운 불 속에서도 나는 꿈쩍 않는다.',
+    hitLines: ['우웅! 돌이 부서졌다!', '뜨겁지 않은 공격이군!', '아직... 꺼지지 않았다!'],
+    goodLines: ['불꽃이 너희를 태운다!', '용광로는 내 심장이다!'],
+    epilogue: '파이로의 불꽃이 잦아들며 열네 번째 [울산의 별빛 조각]이 드러났어요!',
+    svg: `<svg viewBox="0 0 80 80" width="100%" height="100%"><path d="M28 30 L34 20 L40 30 L46 20 L52 30" stroke="#f59e0b" stroke-width="3" fill="none" stroke-linejoin="round" stroke-linecap="round"/><rect x="20" y="28" width="40" height="40" rx="10" fill="#78716c" stroke="#292524" stroke-width="3"/><rect x="26" y="38" width="10" height="7" rx="3" fill="#fbbf24" stroke="#292524" stroke-width="2"/><rect x="44" y="38" width="10" height="7" rx="3" fill="#fbbf24" stroke="#292524" stroke-width="2"/><path d="M30 57 H50" stroke="#292524" stroke-width="3" stroke-linecap="round"/></svg>`
+  },
+  {
+    id: 8, level: 7, elo: 1400, tier: '상급', region: '경남', sub: '남해와 산의 길목',
+    zone: '경남', area: '검은 탑',
+    name: "어둠 마도사 '움브라'",
+    role: 'Lv.7 상급 (~1400) · 검은 탑의 주인',
+    diff: '2수 정밀 수읽기 · 전술 대응',
+    story: '경남의 검은 탑에 어둠 마도사 움브라가 열다섯 번째 조각을 숨겨 두었어요. 함정을 파고 조용조용 왕을 노려요. 침착하게 수를 읽어야 해요!',
+    lesson: '🎯 오늘의 작전: 상대의 체크와 위협을 먼저 확인하고, 킹 주변을 단단히 지키기!',
+    introLine: '크크... 어둠 속에서는 내가 모두 보인다. 너희는 아무것도 못 보지.',
+    hitLines: ['말도 안 돼! 내 그림자가!', '이 어둠을 뚫다니...!', '탑이 흔들린다!'],
+    goodLines: ['그림자가 네 말을 삼킨다!', '한 수만 늦었군. 내 거다.'],
+    epilogue: '움브라의 탑이 무너지며 열다섯 번째 [경남의 별빛 조각]이 빛을 되찾았어요!',
+    svg: `<svg viewBox="0 0 80 80" width="100%" height="100%"><path d="M40 8 L62 30 L56 34 L58 66 L22 66 L24 34 L18 30 Z" fill="#6d28d9" stroke="#2e1065" stroke-width="3"/><circle cx="40" cy="44" r="15" fill="#1e1b4b" stroke="#a855f7" stroke-width="2.5"/><circle cx="34" cy="43" r="3.2" fill="#f0abfc"/><circle cx="46" cy="43" r="3.2" fill="#f0abfc"/><path d="M34 53 Q40 49 46 53" stroke="#c084fc" stroke-width="2.5" fill="none" stroke-linecap="round"/><circle cx="63" cy="14" r="4" fill="#c084fc"/></svg>`
+  },
+  {
+    id: 17, level: 7, elo: 1400, tier: '상급', region: '부산', sub: '바다와 파도의 항구',
+    zone: '부산', area: '파도 요새',
+    name: "파도 기사 '타이드'",
+    role: 'Lv.7 상급 (~1400) · 항구의 파수꾼',
+    diff: '2수 정밀 수읽기 · 전술 대응',
+    story: '부산 파도 요새의 파도 기사 타이드가 열여섯 번째 조각을 등에 메고 서 있어요. 파도처럼 밀려왔다 빠지며 우리 수를 흔들어요. 물러설 때를 놓치면 단숨에 밀려요!',
+    lesson: '🎯 오늘의 작전: 상대가 물러설 때를 놓치지 않고, 그 틈에 이득을 챙기기!',
+    introLine: '파도는 한 번 밀려오면 멈추지 않는다. 준비됐나?',
+    hitLines: ['크윽! 파도가 꺾였다!', '네 수읽기가 파도보다 날카롭군!', '아직 물이 빠지지 않았다!'],
+    goodLines: ['밀려온다! 피할 수 없어!', '항구의 이름은 나다!'],
+    epilogue: '타이드가 파도에 몸을 맡기며 열여섯 번째 [부산의 별빛 조각]을 건넸어요!',
+    svg: `<svg viewBox="0 0 80 80" width="100%" height="100%"><path d="M40 16 C34 8 44 6 40 2 C48 8 44 12 40 16 Z" fill="#7dd3fc" stroke="#0c4a6e" stroke-width="2"/><path d="M22 30 C22 16 58 16 58 30 V54 C58 62 48 68 40 68 C32 68 22 62 22 54 Z" fill="#38bdf8" stroke="#0c4a6e" stroke-width="3"/><rect x="26" y="34" width="28" height="8" rx="4" fill="#0f172a"/><circle cx="33" cy="38" r="2.6" fill="#bae6fd"/><circle cx="47" cy="38" r="2.6" fill="#bae6fd"/><path d="M26 50 Q32 56 40 50 Q48 44 54 50" stroke="#0c4a6e" stroke-width="3" fill="none" stroke-linecap="round"/></svg>`
+  },
+  {
+    id: 5, level: 8, elo: 1600, tier: '마왕', region: '제주', sub: '한라산과 푸른 바다의 섬',
+    zone: '제주', area: '그림자 성채',
+    name: "그림자 마왕 '노크티스'",
+    role: 'Lv.8 마왕 (~1600) · 어둠의 군주',
+    diff: '3수 앞 정밀 탐색 · 진검승부',
+    story: '드디어 마지막 결전! 제주 한라산 위 그림자 성채에서 마왕 노크티스가 마지막 열일곱 번째 조각을 쥐고 있어요. 지금까지 배운 모든 전략으로 대한민국을 구해내요!',
     lesson: '🎯 최종 결전: 모든 기물을 깨우고, 왕을 지키며, 빛의 체크메이트를 완성하라!',
     introLine: '크하하! 마지막 별빛 조각을 원한다면 최고의 전략으로 나를 쓰러뜨려 보아라!',
     hitLines: ['크아악! 빛의 검이 내 갑옷을 뚫다니!', '이것이 진정한 팀워크의 힘인가!', '물러설 수 없다!'],
     goodLines: ['어둠의 물결을 받아라!', '그림자의 지배는 영원하다!'],
-    epilogue: '마왕 노크티스가 빛 속으로 사라지며 5개의 별빛 조각이 왕관으로 돌아갔어요! 아르카디아 왕국의 영웅, 꼬마 용사와 왕실 군사 아빠 만세!',
+    epilogue: '마왕 노크티스가 빛 속으로 사라지며 17개의 별빛 조각이 왕관으로 돌아갔어요! 대한민국 17개 시·도를 모두 되찾은 별빛 원정대 만세!',
     svg: `<svg viewBox="0 0 80 80" width="100%" height="100%"><path d="M16 32 L12 10 L28 22 L40 8 L52 22 L68 10 L64 32 Z" fill="#e11d48" stroke="#fecdd3" stroke-width="2"/><circle cx="40" cy="46" r="22" fill="#1e1b4b" stroke="#a855f7" stroke-width="3"/><path d="M25 41 L36 45 L25 47 Z M55 41 L44 45 L55 47 Z" fill="#f43f5e"/><path d="M29 57 Q40 52 51 57" stroke="#c084fc" stroke-width="3" fill="none" stroke-linecap="round"/></svg>`
   }
 ];
+
+/* ============================================================================
+   3-2. 대한민국 8개 권역 정복 지도 (단순화 2D 플랫 SVG)
+   ============================================================================ */
+/* ============================================================================
+   3-2. 대한민국 8개 권역 정복 지도 (통계청 SGIS 행정구역 경계 단순화)
+   ============================================================================ */
+// 자동 생성: tools/make_korea_map.py (통계청 SGIS 2013 단순화 경계)
+/* ============================================================================
+   3-2. 대한민국 8개 권역 정복 지도 (통계청 SGIS 행정구역 경계 단순화)
+   ============================================================================ */
+// 자동 생성: tools/make_korea_map.py (통계청 SGIS 2013 단순화 경계)
+/* ============================================================================
+   3-2. 대한민국 8개 권역 정복 지도 (통계청 SGIS 행정구역 경계 단순화)
+   ============================================================================ */
+// 자동 생성: tools/make_korea_map.py (통계청 SGIS 2013 단순화 경계)
+/* ============================================================================
+   3-2. 대한민국 17개 시·도 정복 지도 (통계청 SGIS 행정구역 경계 단순화)
+   ============================================================================ */
+// 자동 생성: tools/make_korea_map.py (통계청 SGIS 2013 단순화 경계)
+/* ============================================================================
+   3-2. 대한민국 17개 시·도 정복 지도 (통계청 SGIS 행정구역 경계 단순화)
+   ============================================================================ */
+// 자동 생성: tools/make_korea_map.py (통계청 SGIS 2013 단순화 경계)
+const KR_REGIONS = {
+  '서울': {
+    label: [101, 113],
+    paths: [
+      'M91.4 121.9 L98.4 116.9 L99.4 118.2 L101.0 114.8 L104.1 115.4 L104.3 121.6 L107.1 120.7 L107.4 121.6 L102.4 127.9 L100.5 126.0 L96.6 127.6 L91.4 121.9 Z'
+    ]
+  },
+  '부산': {
+    label: [180, 240],
+    paths: [
+      'M170.3 243.3 L171.7 239.2 L169.8 236.8 L185.6 225.7 L188.7 226.9 L186.5 235.4 L182.5 239.5 L179.7 238.4 L181.0 241.9 L171.4 240.5 L170.3 243.3 Z'
+    ]
+  },
+  '대구': {
+    label: [160, 206],
+    paths: [
+      'M153.4 215.0 L154.0 215.0 L154.7 213.6 L152.7 210.6 L155.8 210.6 L154.0 207.7 L157.6 204.7 L154.2 203.6 L155.3 200.2 L158.2 201.4 L159.5 197.5 L167.2 196.2 L168.6 202.0 L165.5 209.7 L161.5 208.9 L158.6 213.7 L153.4 215.0 Z'
+    ]
+  },
+  '인천': {
+    label: [69, 127],
+    paths: [
+      'M85.6 132.0 L83.9 120.3 L87.1 117.9 L92.4 120.6 L90.5 123.8 L91.8 126.8 L85.6 132.0 Z',
+      'M76.3 119.2 L75.2 110.5 L78.6 108.6 L79.7 109.9 L81.4 110.9 L82.9 119.5 L76.3 119.2 Z'
+    ]
+  },
+  '광주': {
+    label: [93, 239],
+    paths: [
+      'M101.2 236.3 L98.5 240.8 L93.4 241.8 L86.9 238.6 L90.2 232.3 L92.9 233.8 L96.8 231.9 L101.2 236.3 Z'
+    ]
+  },
+  '대전': {
+    label: [118, 187],
+    paths: [
+      'M113.6 187.3 L110.1 182.8 L111.3 176.5 L115.1 172.4 L121.9 177.3 L119.5 185.0 L117.5 187.1 L114.8 183.3 L113.6 187.3 Z'
+    ]
+  },
+  '울산': {
+    label: [191, 215],
+    paths: [
+      'M195.8 216.2 L189.6 228.5 L176.6 217.5 L183.4 209.6 L187.6 210.7 L187.9 213.0 L195.2 213.1 L195.8 216.2 Z'
+    ]
+  },
+  '세종': {
+    label: [107, 167],
+    paths: [
+      'M110.4 176.8 L107.0 171.8 L106.7 161.2 L112.3 163.7 L112.3 168.4 L116.2 171.3 L110.4 176.8 Z'
+    ]
+  },
+  '경기': {
+    label: [113, 147],
+    paths: [
+      'M127.0 142.0 L122.3 146.2 L118.1 146.4 L111.6 153.5 L104.8 149.8 L96.9 153.0 L90.8 147.0 L92.3 140.0 L88.4 142.9 L87.3 140.7 L88.3 135.9 L92.3 136.7 L92.3 135.6 L93.7 134.6 L88.4 131.7 L91.8 126.8 L91.4 121.9 L96.6 127.6 L100.5 126.0 L102.4 127.9 L107.4 121.6 L107.1 120.7 L104.3 121.6 L103.6 115.1 L97.0 117.6 L95.6 120.7 L87.1 117.9 L83.2 119.2 L81.6 111.7 L87.3 110.6 L87.8 102.6 L96.3 98.0 L92.5 96.6 L91.5 93.1 L104.6 86.5 L107.8 92.8 L111.6 92.0 L112.8 95.9 L117.1 95.0 L118.1 99.7 L123.7 102.7 L123.7 106.5 L120.7 109.0 L121.2 117.6 L133.3 121.9 L130.3 124.2 L131.5 127.9 L127.0 142.0 Z'
+    ]
+  },
+  '강원': {
+    label: [151, 114],
+    paths: [
+      'M191.9 141.4 L186.8 146.3 L181.5 143.6 L174.8 144.0 L173.8 146.3 L169.5 144.2 L168.2 147.1 L150.4 141.8 L149.7 141.4 L149.3 140.8 L152.0 138.1 L146.8 136.5 L140.6 139.4 L138.5 136.1 L135.3 141.2 L130.9 141.5 L129.2 138.4 L131.5 127.9 L130.3 124.2 L133.3 121.9 L121.2 117.6 L120.7 109.0 L124.1 103.4 L118.1 99.7 L117.1 95.0 L112.8 95.9 L111.6 92.0 L107.8 92.8 L104.6 86.5 L106.6 84.5 L120.1 85.9 L130.5 83.5 L141.5 85.5 L150.0 79.6 L152.7 71.1 L162.7 93.3 L180.0 116.1 L191.6 137.2 L191.9 141.4 Z'
+    ]
+  },
+  '충북': {
+    label: [136, 154],
+    paths: [
+      'M164.3 145.3 L156.2 151.9 L155.4 157.5 L148.4 154.5 L147.5 157.3 L141.4 157.3 L141.8 162.5 L137.6 161.1 L134.7 163.2 L136.4 166.8 L134.8 166.2 L134.2 165.0 L131.3 168.0 L135.5 172.0 L133.3 183.2 L140.9 184.1 L141.1 186.8 L138.1 187.4 L137.6 193.1 L134.3 195.3 L125.9 194.5 L123.5 186.0 L119.2 184.0 L121.4 176.2 L116.0 174.5 L115.9 170.4 L111.2 165.9 L113.4 160.3 L116.3 160.1 L112.2 155.0 L112.4 151.8 L118.1 146.4 L122.3 146.2 L129.3 138.1 L130.9 141.5 L135.3 141.2 L137.1 136.6 L138.5 136.1 L139.8 136.7 L140.6 139.4 L146.8 136.5 L152.0 138.1 L149.3 140.8 L149.7 141.4 L150.4 141.8 L164.3 145.3 Z'
+    ]
+  },
+  '충남': {
+    label: [86, 179],
+    paths: [
+      'M124.3 196.0 L121.2 194.8 L118.0 197.2 L113.5 190.1 L105.6 193.0 L98.7 188.9 L93.1 194.8 L87.3 195.9 L86.2 191.9 L81.5 189.1 L82.9 183.8 L81.2 180.8 L83.1 179.7 L81.4 178.2 L80.3 178.0 L79.6 164.5 L78.1 167.6 L74.9 164.4 L73.0 168.4 L72.2 161.6 L66.8 164.4 L70.3 161.8 L68.1 160.1 L67.0 161.9 L65.6 159.3 L69.8 153.2 L72.2 154.0 L73.6 149.7 L72.6 157.2 L73.2 157.6 L74.8 157.2 L77.6 152.9 L74.3 148.8 L76.2 147.9 L78.2 147.7 L79.1 148.2 L80.2 149.9 L80.5 149.3 L79.3 147.2 L81.0 145.3 L91.9 149.6 L93.9 155.1 L104.8 149.8 L108.2 150.7 L116.3 159.4 L111.5 163.3 L105.6 162.5 L108.2 175.2 L111.3 176.5 L110.1 182.8 L113.6 187.3 L114.8 183.3 L117.5 187.1 L122.8 185.2 L124.3 196.0 Z'
+    ]
+  },
+  '전북': {
+    label: [106, 210],
+    paths: [
+      'M135.0 197.1 L132.9 202.8 L126.0 208.0 L123.1 217.2 L126.2 222.8 L123.3 229.4 L118.6 226.8 L117.1 227.1 L115.3 229.8 L109.0 228.2 L104.9 230.0 L102.8 229.1 L102.2 229.1 L101.8 222.0 L97.8 225.4 L93.7 221.0 L88.8 227.6 L82.3 229.6 L78.3 223.3 L78.8 222.6 L80.4 219.4 L87.4 217.7 L79.7 213.9 L85.8 206.5 L91.5 207.1 L88.5 203.5 L92.6 202.5 L85.5 201.9 L85.3 200.4 L85.5 199.1 L81.9 197.8 L89.8 196.6 L95.1 193.5 L96.2 189.6 L102.3 189.6 L105.6 193.0 L113.5 190.1 L114.9 194.7 L119.3 197.4 L121.2 194.8 L124.3 196.0 L125.1 193.1 L133.4 194.5 L135.0 197.1 Z'
+    ]
+  },
+  '전남': {
+    label: [98, 251],
+    paths: [
+      'M76.5 268.1 L74.8 272.3 L66.9 275.0 L65.2 272.2 L71.6 266.5 L71.4 264.0 L76.5 268.1 Z',
+      'M130.9 243.5 L125.2 249.8 L124.3 248.4 L123.3 248.2 L125.3 252.5 L130.4 251.1 L129.4 257.0 L125.9 256.1 L125.2 261.3 L121.7 260.5 L123.2 255.9 L120.3 250.2 L115.9 252.7 L114.8 256.7 L120.0 263.9 L115.6 264.4 L116.2 265.4 L117.2 265.8 L113.5 270.9 L104.7 266.1 L110.1 258.2 L112.6 260.4 L112.9 256.2 L109.6 255.5 L100.2 262.8 L99.5 268.9 L96.0 271.7 L92.3 269.9 L91.6 263.4 L90.7 269.6 L82.8 277.7 L80.3 275.1 L81.7 272.4 L79.4 270.7 L79.5 266.8 L72.5 263.7 L73.3 255.7 L78.5 264.0 L75.0 259.4 L76.4 255.5 L79.1 254.7 L75.7 254.3 L77.0 246.2 L75.0 248.4 L73.1 246.0 L76.5 242.1 L74.4 240.1 L71.6 243.7 L68.2 239.4 L75.1 237.1 L75.0 238.8 L74.7 239.9 L77.2 242.8 L78.8 241.7 L79.5 239.9 L73.2 233.4 L78.0 223.8 L79.0 223.7 L80.2 224.0 L82.3 229.6 L88.8 227.6 L93.7 221.0 L97.8 225.4 L101.8 222.0 L102.2 229.1 L102.8 229.1 L104.9 230.0 L109.0 228.2 L115.3 229.8 L119.8 227.1 L130.9 243.5 Z'
+    ]
+  },
+  '경북': {
+    label: [162, 175],
+    paths: [
+      'M131.3 168.0 L134.2 165.0 L134.8 166.2 L136.4 166.8 L134.7 163.2 L137.6 161.1 L141.8 162.5 L141.4 157.3 L147.5 157.3 L148.4 154.5 L155.4 157.5 L156.2 151.9 L161.7 146.3 L181.5 143.6 L186.8 146.3 L191.9 141.4 L194.3 145.4 L193.9 153.8 L196.3 159.6 L192.3 182.6 L194.8 191.6 L192.3 194.0 L195.3 196.8 L198.9 192.3 L199.8 192.7 L200.3 195.4 L196.2 211.4 L189.5 213.2 L183.4 209.6 L177.1 215.2 L161.7 216.2 L160.7 214.9 L159.8 214.4 L160.1 209.9 L165.5 209.7 L168.6 202.0 L165.8 195.7 L159.5 197.5 L158.2 201.4 L155.3 200.2 L154.2 203.6 L157.6 204.7 L154.0 207.7 L155.8 210.6 L152.7 210.6 L154.0 215.0 L145.4 213.0 L146.9 209.7 L143.9 204.9 L134.6 201.5 L134.3 195.3 L137.6 193.1 L138.1 187.4 L141.1 186.8 L140.9 184.1 L133.3 183.2 L135.5 172.0 L131.3 168.0 Z'
+    ]
+  },
+  '경남': {
+    label: [149, 234],
+    paths: [
+      'M140.1 257.8 L137.4 258.3 L137.0 257.1 L137.1 255.0 L134.7 257.7 L132.8 256.3 L131.6 251.2 L134.1 247.1 L135.0 246.9 L135.9 247.2 L135.2 250.4 L137.3 253.7 L141.4 252.9 L140.1 257.8 Z',
+      'M166.7 242.8 L167.7 254.3 L165.1 253.3 L163.8 255.7 L165.5 256.9 L162.7 258.7 L159.9 254.5 L161.4 251.3 L160.2 252.3 L159.1 253.5 L157.4 250.2 L159.5 248.0 L162.8 249.1 L163.5 243.9 L166.7 242.8 Z',
+      'M186.3 224.7 L177.7 233.1 L169.8 236.8 L171.7 239.2 L170.9 239.6 L170.1 240.0 L162.8 237.4 L162.1 236.1 L161.8 234.3 L163.7 241.1 L162.5 241.7 L161.4 241.9 L159.8 238.9 L153.8 242.0 L157.8 241.2 L157.3 242.4 L158.5 243.6 L156.1 244.6 L155.4 249.4 L157.2 249.7 L155.5 255.6 L152.2 252.5 L154.3 250.9 L150.6 249.0 L151.0 248.7 L152.9 248.7 L152.5 247.6 L152.0 247.0 L143.8 248.9 L140.2 246.4 L140.1 242.7 L138.4 245.4 L136.3 243.7 L135.3 245.8 L135.4 246.3 L130.8 247.2 L130.1 241.9 L124.4 235.3 L122.7 229.5 L126.2 222.8 L123.1 217.2 L126.0 208.0 L134.7 200.5 L136.5 203.3 L143.9 204.9 L146.9 209.7 L145.4 213.0 L153.9 215.2 L159.5 211.6 L161.7 216.2 L169.5 217.2 L174.4 213.7 L177.9 214.6 L177.6 219.0 L186.3 224.7 Z'
+    ]
+  },
+  '제주': {
+    label: [85, 320],
+    paths: [
+      'M98.1 318.1 L94.1 325.4 L84.9 328.9 L74.1 328.8 L72.2 330.9 L67.9 326.2 L73.6 317.9 L86.6 313.5 L93.7 313.4 L98.1 318.1 Z'
+    ]
+  },
+};
+
+const KR_DOTS = [[272.0, 112.0, 2.6], [285.0, 121.0, 1.5]];
+// 지도에서 아주 작은 광역시·특별시 — 마커와 넓은 터치 영역을 준다
+const KR_METRO = ['서울', '인천', '대전', '세종', '광주', '대구', '울산', '부산'];
 
 /* ============================================================================
    4. 정식 체스 엔진 (완벽한 규칙 + Deep Clone)
@@ -1753,8 +2667,27 @@ const Chess = (() => {
 })();
 
 /* ============================================================================
-   5. AI 엔진 (Negamax + Alpha-Beta + Quiescence + PST + 5단계 스케일링)
+   5. AI 엔진 (Negamax + Alpha-Beta + Quiescence + PST + 8단계 스케일링)
    ============================================================================ */
+const LEVELS = [
+  { lv: 1, name: '입문', elo: 400, desc: '말 움직임 익히기 · 거의 랜덤' },
+  { lv: 2, name: '새싹', elo: 550, desc: '공짜 말만 가끔 잡기 · 실수 찾기' },
+  { lv: 3, name: '초급', elo: 700, desc: '1수 앞 보기 · 잦은 빈틈' },
+  { lv: 4, name: '초중급', elo: 850, desc: '1수 앞 보기 · 가끔 실수' },
+  { lv: 5, name: '중급', elo: 1000, desc: '2수 앞 보기 · 가끔 실수' },
+  { lv: 6, name: '중상급', elo: 1200, desc: '2수 앞 보기 · 반격 계산' },
+  { lv: 7, name: '상급', elo: 1400, desc: '2수 정밀 수읽기 · 전술 대응' },
+  { lv: 8, name: '마왕', elo: 1600, desc: '3수 앞 정밀 탐색 · 진검승부' }
+];
+function lvInfo(level) {
+  const lv = Math.max(1, Math.min(8, Math.round(Number(level) || 1)));
+  return LEVELS[lv - 1];
+}
+function lvTier(level) {
+  const lv = lvInfo(level).lv;
+  return lv <= 2 ? 'easy' : lv <= 4 ? 'mid' : lv <= 6 ? 'high' : 'boss';
+}
+
 const AI = (() => {
   const VAL = { p: 100, n: 320, b: 330, r: 500, q: 900, k: 20000 };
   const PST_P = [[0,0,0,0,0,0,0,0],[50,50,50,50,50,50,50,50],[10,10,20,30,30,20,10,10],[5,5,10,28,28,10,5,5],[0,0,0,24,24,0,0,0],[5,-5,-10,0,0,-10,-5,5],[5,10,10,-20,-20,10,10,5],[0,0,0,0,0,0,0,0]];
@@ -1833,24 +2766,57 @@ const AI = (() => {
     return { move: bestM, scoreWhite: bestS * sign };
   }
 
+  // 8단계 난이도 정책 — 약한 단계일수록 점수 차이에 둔감하게 두어 실수를 만든다.
+  const POLICIES = {
+    1: { mode: 'random', cap: 0.22 },
+    2: { depth: 1, useQ: false, temp: 900 },
+    3: { depth: 1, useQ: false, temp: 380 },
+    4: { depth: 1, useQ: true, temp: 180 },
+    5: { depth: 2, useQ: false, temp: 110 },
+    6: { depth: 2, useQ: true, temp: 60 },
+    7: { depth: 2, useQ: true, temp: 20 },
+    8: { depth: 3, useQ: true, temp: 0 }
+  };
+
+  function scoredMoves(s, depth, useQ) {
+    const moves = order(Chess.legalMoves(s, s.turn), s);
+    const sign = s.turn === 'w' ? 1 : -1;
+    return moves.map(m => ({
+      m,
+      sc: -negamax(Chess.makeMove(s, m), depth - 1, -Infinity, Infinity, -sign, useQ) * sign
+    }));
+  }
+
+  function pickWeighted(scored, temp) {
+    if (!scored.length) return null;
+    let top = -Infinity;
+    for (const x of scored) if (x.sc > top) top = x.sc;
+    if (!temp) {
+      let best = scored[0];
+      for (const x of scored) if (x.sc > best.sc) best = x;
+      return best.m;
+    }
+    const ws = scored.map(x => Math.exp((x.sc - top) / temp));
+    const sum = ws.reduce((a, b) => a + b, 0);
+    let r = Math.random() * sum;
+    for (let i = 0; i < scored.length; i++) {
+      r -= ws[i];
+      if (r <= 0) return scored[i].m;
+    }
+    return scored[scored.length - 1].m;
+  }
+
   function bossMove(s, level) {
+    const lv = Math.max(1, Math.min(8, Math.round(Number(level) || 1)));
     const moves = Chess.legalMoves(s, 'b');
     if (!moves.length) return null;
-    if (level === 1) {
+    const p = POLICIES[lv];
+    if (p.mode === 'random') {
       const caps = moves.filter(m => m.capture);
-      if (caps.length && Math.random() < 0.22) return caps[Math.floor(Math.random() * caps.length)];
+      if (caps.length && Math.random() < p.cap) return caps[Math.floor(Math.random() * caps.length)];
       return moves[Math.floor(Math.random() * moves.length)];
     }
-    if (level === 2) {
-      if (Math.random() < 0.35) return moves[Math.floor(Math.random() * moves.length)];
-      return bestMove(s, 1, false).move;
-    }
-    if (level === 3) {
-      if (Math.random() < 0.14) return bestMove(s, 1, false).move;
-      return bestMove(s, 2, false).move;
-    }
-    if (level === 4) return bestMove(s, 2, true).move;
-    return bestMove(s, 3, true).move;
+    return pickWeighted(scoredMoves(s, p.depth, p.useQ), p.temp);
   }
 
   function explainTactic(sBefore, m) {
@@ -1947,14 +2913,46 @@ const DOJO_PUZZLES = [
    ============================================================================ */
 const Store = (() => {
   const K = 'arcadia_chess_v2';
-  let d = { clearedChapters: [], clearedDojo: [], theme: 0 };
+  let d = { clearedChapters: [], clearedDojo: [], theme: 0, levels: {} };
   try { const s = JSON.parse(localStorage.getItem(K)); if (s) d = { ...d, ...s }; } catch (e) {}
+  if (!Array.isArray(d.clearedChapters)) d.clearedChapters = [];
+  if (!Array.isArray(d.clearedDojo)) d.clearedDojo = [];
+  if (!d.levels || typeof d.levels !== 'object') d.levels = {};
+
   function save() { try { localStorage.setItem(K, JSON.stringify(d)); } catch (e) {} }
+  function normLv(v) {
+    const n = Math.round(Number(v));
+    return Number.isFinite(n) ? Math.max(1, Math.min(8, n)) : 0;
+  }
+
   return {
     get: () => d,
-    clearChapter(id) { if (!d.clearedChapters.includes(id)) { d.clearedChapters.push(id); save(); } },
+    clearChapter(id) {
+      const n = Number(id);
+      if (Number.isFinite(n) && !d.clearedChapters.includes(n)) { d.clearedChapters.push(n); save(); }
+    },
+    setChapterCleared(id, on) {
+      const n = Number(id);
+      if (!Number.isFinite(n)) return;
+      const at = d.clearedChapters.indexOf(n);
+      if (on && at < 0) d.clearedChapters.push(n);
+      if (!on && at >= 0) d.clearedChapters.splice(at, 1);
+      save();
+    },
     clearDojo(id) { if (!d.clearedDojo.includes(id)) { d.clearedDojo.push(id); save(); } },
     setTheme(i) { d.theme = i; save(); },
+    // 지역별 난이도 — 관리자 모드에서 바꾼 값(없으면 지역 기본 난이도)
+    levelOf(ch) {
+      const v = normLv(d.levels[ch.id]);
+      return v || normLv(ch.level) || 1;
+    },
+    setLevel(chId, lv) {
+      const n = normLv(lv);
+      if (!n) return;
+      d.levels[chId] = n;
+      save();
+    },
+    resetLevels() { d.levels = {}; save(); },
     merge(src) {
       let changed = false;
       (src && src.chapters || []).forEach(id => {
@@ -1965,6 +2963,13 @@ const Store = (() => {
         const k = String(id).trim();
         if (k && !d.clearedDojo.includes(k)) { d.clearedDojo.push(k); changed = true; }
       });
+      const lv = src && src.levels;
+      if (lv && typeof lv === 'object') {
+        Object.keys(lv).forEach(k => {
+          const n = normLv(lv[k]);
+          if (n && d.levels[k] !== n) { d.levels[k] = n; changed = true; }
+        });
+      }
       if (changed) save();
       return changed;
     }
@@ -2075,7 +3080,7 @@ const Cloud = (() => {
     lastError: () => lastError,
     ping: () => request({ action: 'ping' }, 'GET'),
     saveGame: (game) => request({ action: 'saveGame', device: ensureDevice(), game }),
-    saveProgress: (chapters, dojo) => request({ action: 'saveProgress', device: ensureDevice(), chapters, dojo }),
+    saveProgress: (chapters, dojo, levels) => request({ action: 'saveProgress', device: ensureDevice(), chapters, dojo, levels }),
     loadProgress: () => request({ action: 'progress', device: ensureDevice() }, 'GET'),
     notes: (limit) => request({ action: 'notes', limit: limit || 12 }, 'GET'),
     queue: () => request({ action: 'queue' }, 'GET')
@@ -2103,6 +3108,8 @@ const App = (() => {
   // 협동 도구
   let shieldOn = true;
   let hawkOn = false;
+  let adminOn = false;
+  let mapSel = 0;
   let hintStep = 0;
   let cachedHint = null;
   let hintSq = null;
@@ -2412,11 +3419,15 @@ const App = (() => {
   /* ---------- 전투 UI 업데이트 ---------- */
   function updateBattleUI(speech = null) {
     const ch = CHAPTERS[chapterIdx];
+    const lv = Store.levelOf(ch);
+    const info = lvInfo(lv);
     document.getElementById('top-chapter-label').textContent = passAndPlay ? '🤝 친구/아빠 2인 대결' : ch.zone;
     document.getElementById('boss-portrait').innerHTML = passAndPlay ? '<span style="font-size:30px;">🤝</span>' : ch.svg;
     document.getElementById('boss-portrait').classList.toggle('thinking', aiBusy);
-    document.getElementById('boss-name-text').textContent = passAndPlay ? '2인 자유 대결' : ch.name;
-    document.getElementById('boss-role-text').textContent = passAndPlay ? '한 아이패드에서 번갈아 두기' : ch.role;
+    document.getElementById('boss-name-text').textContent = passAndPlay ? '2인 자유 대결' : `${ch.name} · Lv.${lv}`;
+    document.getElementById('boss-role-text').textContent = passAndPlay
+      ? '한 아이패드에서 번갈아 두기'
+      : `Lv.${lv} ${info.name} (~${info.elo}) · ${ch.area}`;
     if (speech) document.getElementById('boss-dialogue').textContent = `"${speech}"`;
 
     const tp = document.getElementById('turn-pill');
@@ -2451,6 +3462,22 @@ const App = (() => {
     const adv = document.getElementById('mat-adv');
     adv.textContent = diff > 0 ? `+${diff} 우세` : diff < 0 ? `${diff} 열세` : '동점';
     adv.classList.toggle('neg', diff < 0);
+
+    // 말별 점수 현황 (♟1 ♞3 ♝3 ♜5 ♛9 · 남은 수)
+    const scoreLine = document.getElementById('score-line');
+    if (scoreLine) {
+      scoreLine.innerHTML = `우리 <b class="us">${scoreW}</b> : <b class="them">${scoreB}</b> 적`;
+      scoreLine.title = '지금 보드에 남은 기물 점수 합계예요.';
+    }
+    const matRow = document.getElementById('mat-row');
+    if (matRow) {
+      const glyph = { p: '♟', n: '♞', b: '♝', r: '♜', q: '♛' };
+      matRow.innerHTML = ['p', 'n', 'b', 'r', 'q'].map(t =>
+        `<span class="mat-chip ${curW[t] ? '' : 'empty'}" title="${PIECE_KR[t]} ${pts[t]}점 · 남은 ${curW[t]}개">` +
+        `<span class="mc-p">${glyph[t]}</span><span class="mc-v">${pts[t]}</span>` +
+        `<span class="mc-n">×${curW[t]}</span></span>`
+      ).join('');
+    }
 
     // 기보 스트립
     const ms = document.getElementById('move-strip');
@@ -2636,6 +3663,7 @@ const App = (() => {
     state = Chess.makeMove(state, m);
     lastMove = m;
     selected = null; legals = []; arrows = []; hintStep = 0; hintSq = null; cachedHint = null;
+    markHintStep();
     document.getElementById('hint-banner').classList.remove('show');
 
     history.push({ stateBefore: before, stateAfter: Chess.clone(state), move: m, notation: not, color: before.turn });
@@ -2679,7 +3707,7 @@ const App = (() => {
         updateBattleUI();
         return;
       }
-      const aiM = AI.bossMove(state, ch.level);
+      const aiM = AI.bossMove(state, Store.levelOf(ch));
       aiBusy = false;
       if (!aiM) { updateBattleUI(); return; }
       commitMove(aiM, { ms: 365, ai: true });
@@ -2721,16 +3749,33 @@ const App = (() => {
     if (dn) dn.textContent = on ? '훈련소 진행도가 시트와 자동으로 맞춰져요.' : '훈련소에서 푼 문제는 이 기기에 저장돼요.';
   }
 
+  const SAVE_IDS = ['btn-save-game', 'btn-save-review', 'end-save'];
+  const SAVE_LABELS = {
+    'btn-save-game': '☁️ 시트 저장 & 모봉 코칭 요청',
+    'btn-save-review': '☁️ 이 대국 시트 저장 & 코칭 요청',
+    'end-save': '☁️ 시트 저장 & 모봉 코칭 요청'
+  };
+
+  function setSaveBtn(id, kind) {
+    const b = document.getElementById(id);
+    if (!b) return;
+    const iconOnly = b.classList.contains('tool-ico');
+    b.disabled = kind === 'busy';
+    if (iconOnly) {
+      b.classList.toggle('is-busy', kind === 'busy');
+      b.classList.toggle('is-done', kind === 'done');
+      b.title = kind === 'busy' ? '시트에 저장하는 중...'
+        : kind === 'done' ? '저장됨 · 다시 누르면 갱신'
+        : '시트 저장 & 모봉 코칭 요청';
+      return;
+    }
+    b.textContent = kind === 'busy' ? '☁️ 저장하는 중...'
+      : kind === 'done' ? '✅ 저장됨 (다시 누르면 갱신)'
+      : SAVE_LABELS[id];
+  }
+
   function resetSaveButtons() {
-    const labels = {
-      'btn-save-game': '☁️ 시트 저장 & 모봉 코칭 요청',
-      'btn-save-review': '☁️ 이 대국 시트 저장 & 코칭 요청',
-      'end-save': '☁️ 시트 저장 & 모봉 코칭 요청'
-    };
-    Object.keys(labels).forEach(id => {
-      const b = document.getElementById(id);
-      if (b) { b.disabled = false; b.textContent = labels[id]; }
-    });
+    SAVE_IDS.forEach(id => setSaveBtn(id, 'idle'));
   }
 
   function openLinkHelp() {
@@ -2746,6 +3791,7 @@ const App = (() => {
       return;
     }
     setCloudChips();
+    syncSettings();
     document.getElementById('modal-link').classList.remove('open');
     toast('☁️ 시트에 연결했어요!');
     pullProgress(true);
@@ -2760,7 +3806,7 @@ const App = (() => {
     const game = {
       id: savedGameId,
       date: new Date().toISOString(),
-      mode: passAndPlay ? '2인 대결' : `${ch.zone} · ${ch.name}`,
+      mode: passAndPlay ? '2인 대결' : `${ch.zone} · ${ch.name} · Lv.${Store.levelOf(ch)}`,
       result: currentResult(),
       moves_count: history.length,
       shield_count: shieldCount,
@@ -2770,18 +3816,11 @@ const App = (() => {
       coach_feedback: ''
     };
 
-    const ids = ['btn-save-game', 'btn-save-review', 'end-save'];
-    ids.forEach(id => {
-      const b = document.getElementById(id);
-      if (b) { b.disabled = true; b.textContent = '☁️ 저장하는 중...'; }
-    });
+    SAVE_IDS.forEach(id => setSaveBtn(id, 'busy'));
 
     Cloud.saveGame(game).then(() => {
       toast('☁️ 시트에 저장했어요! 모봉 코칭을 기다려 주세요.');
-      ids.forEach(id => {
-        const b = document.getElementById(id);
-        if (b) { b.disabled = false; b.textContent = '✅ 저장됨 (다시 누르면 갱신)'; }
-      });
+      SAVE_IDS.forEach(id => setSaveBtn(id, 'done'));
     }).catch(err => {
       resetSaveButtons();
       toast(err && err.message === 'no-url' ? '시트가 연결되지 않았어요.' : '저장 실패: 연결 주소와 배포 액세스를 확인해 주세요.');
@@ -2825,7 +3864,7 @@ const App = (() => {
     clearTimeout(progressTimer);
     progressTimer = setTimeout(() => {
       const d = Store.get();
-      Cloud.saveProgress(d.clearedChapters, d.clearedDojo).catch(() => {});
+      Cloud.saveProgress(d.clearedChapters, d.clearedDojo, d.levels).catch(() => {});
     }, 700);
   }
 
@@ -3080,34 +4119,199 @@ const App = (() => {
     renderBoard();
   }
 
-  /* ---------- 원정 지도 & 챕터 시작 ---------- */
-  function openMap() {
+  /* ---------- 원정 지도 (대한민국 정복) & 챕터 시작 ---------- */
+  function clearedIds() {
     const cleared = Store.get().clearedChapters;
-    document.getElementById('map-shards-count').textContent = `✦ 별빛 조각 ${cleared.length} / 5`;
-    const grid = document.getElementById('map-chapters');
-    grid.innerHTML = CHAPTERS.map((ch, idx) => `
-      <div class="chap-card ${!passAndPlay && idx === chapterIdx ? 'current' : ''} ${cleared.includes(ch.id) ? 'cleared' : ''}" data-idx="${idx}">
-        <span class="chap-shard">${cleared.includes(ch.id) ? '✦' : '✧'}</span>
-        <div style="width:58px; height:58px; margin:0 auto 6px;">${ch.svg}</div>
-        <div style="font-size:11px; color:var(--sky); font-weight:800;">${ch.zone}</div>
-        <div style="font-size:12.5px; font-weight:800; margin-top:2px;">${ch.name}</div>
-        <div style="font-size:10.5px; color:var(--text-sub); margin-top:2px;">Lv.${ch.level}</div>
-      </div>
-    `).join('');
-    grid.querySelectorAll('.chap-card').forEach(el => el.addEventListener('click', () => {
-      chapterIdx = +el.dataset.idx;
+    return CHAPTERS.filter(ch => cleared.includes(Number(ch.id))).map(ch => ch.id);
+  }
+
+  function renderKoreaMap(sel) {
+    const cleared = clearedIds();
+    const svg = document.getElementById('korea-map');
+    // 그리는 순서: 큰 도를 먼저, 작은 광역시는 마지막(위에 와야 누르기 쉽다)
+    const Z = ['경기', '강원', '충북', '충남', '전북', '전남', '경북', '경남', '제주',
+      '서울', '인천', '대전', '세종', '광주', '대구', '울산', '부산'];
+    const order = CHAPTERS.map((ch, idx) => idx).sort((a, b) => {
+      const za = Z.indexOf(CHAPTERS[a].region), zb = Z.indexOf(CHAPTERS[b].region);
+      return (za < 0 ? 90 : za) - (zb < 0 ? 90 : zb);
+    });
+    const regions = order.map(idx => {
+      const ch = CHAPTERS[idx];
+      const r = KR_REGIONS[ch.region];
+      if (!r) return '';
+      const done = cleared.includes(Number(ch.id));
+      const metro = KR_METRO.includes(ch.region);
+      return `<g class="kr-region ${idx === sel ? 'selected' : ''} ${done ? 'cleared' : ''}" data-idx="${idx}" role="button" tabindex="0" aria-label="${ch.region} ${done ? '정복 완료' : '미정복'}">` +
+        r.paths.map(d => `<path d="${d}"></path>`).join('') +
+        (metro ? `<circle class="kr-marker" cx="${r.label[0]}" cy="${r.label[1] - 9}" r="1.9"></circle>` : '') +
+        (metro && idx === sel ? `<circle class="kr-selring" cx="${r.label[0]}" cy="${r.label[1] - 9}" r="5.5"></circle>` : '') +
+        `<text class="kr-label" x="${r.label[0]}" y="${r.label[1]}">${ch.region}</text>` +
+        (done ? `<text class="kr-flag" x="${r.label[0]}" y="${r.label[1] - 14}">🚩</text>` : '') +
+        (metro ? `<circle class="kr-hit" cx="${r.label[0]}" cy="${r.label[1] - 3}" r="9"></circle>` : '') +
+        '</g>';
+    }).join('');
+
+    const dots = KR_DOTS.map(([x, y, r]) =>
+      `<g><title>울릉도·독도</title><circle cx="${x}" cy="${y}" r="${r}" fill="#475569" stroke="rgba(148,163,184,0.5)" stroke-width="0.7"></circle></g>`
+    ).join('') + `<text class="kr-island-label" x="${KR_DOTS[0][0] + 6}" y="${KR_DOTS[1][1] + 10}">울릉·독도</text>`;
+
+    svg.innerHTML = '<defs><linearGradient id="mg-conquer" x1="0" y1="0" x2="1" y2="1">' +
+      '<stop offset="0%" stop-color="#34d399"></stop>' +
+      '<stop offset="100%" stop-color="#fbbf24"></stop>' +
+      '</linearGradient></defs>' +
+      `<g>${regions}</g>` +
+      `<g aria-label="울릉도와 독도">${dots}</g>`;
+
+    svg.querySelectorAll('.kr-region').forEach(g => {
+      g.addEventListener('click', () => selectRegion(+g.dataset.idx));
+      g.addEventListener('keydown', e => {
+        if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); selectRegion(+g.dataset.idx); }
+      });
+    });
+  }
+
+  function regionCardHtml(idx) {
+    const ch = CHAPTERS[idx];
+    const lv = Store.levelOf(ch);
+    const info = lvInfo(lv);
+    const done = clearedIds().includes(Number(ch.id));
+    const bars = LEVELS.map(l => `<i class="${l.lv <= lv ? 'on' : ''}"></i>`).join('');
+    return '<div class="rc-top"><div class="rc-portrait">' + ch.svg + '</div><div>' +
+      `<div class="rc-name">${ch.name}</div>` +
+      `<div class="rc-zone">${ch.region} · ${ch.area}</div>` +
+      `<div class="rc-sub">${ch.sub}</div>` +
+      '</div></div>' +
+      `<div class="rc-diff"><span class="lv-badge t-${lvTier(lv)}">Lv.${lv} ${info.name}</span> <span class="lv-elo">(~${info.elo})</span></div>` +
+      `<div class="lv-bar t-${lvTier(lv)}">${bars}</div>` +
+      `<div class="rc-desc">${info.desc}</div>` +
+      `<div class="rc-state ${done ? 'done' : ''}">${done ? '✦ 정복 완료' : '✧ 아직 미정복'}</div>` +
+      `<button class="btn gold" id="btn-region-go" style="width:100%; margin-top:9px; min-height:40px;">⚔️ ${ch.region} 출전하기</button>`;
+  }
+
+  function renderRegionList(sel) {
+    const cleared = clearedIds();
+    const el = document.getElementById('region-list');
+    el.innerHTML = CHAPTERS.map((ch, idx) => {
+      const lv = Store.levelOf(ch);
+      const done = cleared.includes(Number(ch.id));
+      return `<button class="rl-item ${idx === sel ? 'sel' : ''} ${done ? 'cleared' : ''}" data-idx="${idx}">` +
+        '<span class="rl-dot"></span>' +
+        `<span class="rl-name">${idx + 1}. ${ch.region}</span>` +
+        `<span class="rl-lv">Lv.${lv}</span></button>`;
+    }).join('');
+    el.querySelectorAll('.rl-item').forEach(b => b.addEventListener('click', () => selectRegion(+b.dataset.idx)));
+  }
+
+  function renderAdminPanel() {
+    const cleared = clearedIds();
+    const el = document.getElementById('admin-panel');
+    const tools = '<div class="admin-tools">' +
+      '<button data-act="reset-clear">🧹 정복 전체 초기화</button>' +
+      '<button data-act="reset-lv">🔄 난이도 기본값</button>' +
+      '</div>';
+    el.innerHTML = tools + CHAPTERS.map((ch, idx) => {
+      const lv = Store.levelOf(ch);
+      const done = cleared.includes(Number(ch.id));
+      return '<div class="ad-row">' +
+        `<span class="ad-name">${idx + 1}. ${ch.region}</span>` +
+        `<select data-idx="${idx}" aria-label="${ch.region} 난이도">` +
+        LEVELS.map(l => `<option value="${l.lv}" ${l.lv === lv ? 'selected' : ''}>Lv.${l.lv} ${l.name} ~${l.elo}</option>`).join('') +
+        '</select>' +
+        `<button class="ad-clear ${done ? 'on' : ''}" data-idx="${idx}" title="정복 표시 전환">${done ? '✦' : '✧'}</button>` +
+        '</div>';
+    }).join('');
+
+    el.querySelectorAll('select').forEach(s => s.addEventListener('change', () => {
+      const idx = +s.dataset.idx;
+      const lv = Math.max(1, Math.min(8, +s.value));
+      Store.setLevel(CHAPTERS[idx].id, lv);
+      pushProgress();
+      const info = lvInfo(lv);
+      refreshMap();
+      toast(`👑 ${CHAPTERS[idx].region} 난이도 → Lv.${lv} ${info.name} (~${info.elo})`);
+    }));
+    el.querySelectorAll('.ad-clear').forEach(b => b.addEventListener('click', () => {
+      const idx = +b.dataset.idx;
+      const ch = CHAPTERS[idx];
+      const on = !clearedIds().includes(Number(ch.id));
+      Store.setChapterCleared(ch.id, on);
+      pushProgress();
+      refreshMap();
+      toast(on ? `🚩 ${ch.region} 정복 완료로 표시했어요.` : `${ch.region} 정복 표시를 지웠어요.`);
+    }));
+
+    const rc = el.querySelector('[data-act="reset-clear"]');
+    if (rc) rc.addEventListener('click', () => {
+      CHAPTERS.forEach(ch => Store.setChapterCleared(ch.id, false));
+      pushProgress();
+      refreshMap();
+      toast('🧹 정복 표시를 모두 지웠어요.');
+    });
+    const rl = el.querySelector('[data-act="reset-lv"]');
+    if (rl) rl.addEventListener('click', () => {
+      Store.resetLevels();
+      pushProgress();
+      refreshMap();
+      toast('🔄 모든 지역 난이도를 기본값으로 되돌렸어요.');
+    });
+  }
+
+  function refreshMap() {
+    document.getElementById('map-shards-count').textContent = `✦ 정복한 지역 ${clearedIds().length} / ${CHAPTERS.length}`;
+    renderKoreaMap(mapSel);
+
+    const card = document.getElementById('region-card');
+    card.innerHTML = regionCardHtml(mapSel);
+    const go = document.getElementById('btn-region-go');
+    if (go) go.addEventListener('click', () => {
+      chapterIdx = mapSel;
       passAndPlay = false;
       document.getElementById('modal-map').classList.remove('open');
       openStoryIntro(chapterIdx);
-    }));
+    });
+
+    document.getElementById('btn-admin').classList.toggle('on', adminOn);
+    document.getElementById('btn-admin').setAttribute('aria-pressed', adminOn ? 'true' : 'false');
+    document.getElementById('admin-note').classList.toggle('show', adminOn);
+
+    const list = document.getElementById('region-list');
+    const panel = document.getElementById('admin-panel');
+    if (adminOn) {
+      list.style.display = 'none';
+      panel.style.display = 'flex';
+      renderAdminPanel();
+    } else {
+      list.style.display = 'flex';
+      panel.style.display = 'none';
+      renderRegionList(mapSel);
+    }
+  }
+
+  function selectRegion(idx) {
+    mapSel = Math.max(0, Math.min(CHAPTERS.length - 1, idx));
+    refreshMap();
+  }
+
+  function openMap() {
+    mapSel = chapterIdx;
+    refreshMap();
     document.getElementById('modal-map').classList.add('open');
+  }
+
+  function toggleAdmin() {
+    adminOn = !adminOn;
+    refreshMap();
+    toast(adminOn ? '👑 관리자 모드 — 지역별 난이도를 바꿀 수 있어요.' : '👑 관리자 모드를 잠갔어요.');
   }
 
   function openStoryIntro(idx) {
     const ch = CHAPTERS[idx];
+    const lv = Store.levelOf(ch);
+    const info = lvInfo(lv);
     document.getElementById('story-portrait').innerHTML = ch.svg;
     document.getElementById('story-chapter-tag').textContent = ch.zone;
     document.getElementById('story-title').textContent = ch.name;
+    document.getElementById('story-level').textContent = `Lv.${lv} ${info.name} (~${info.elo}) · ${info.desc}`;
     document.getElementById('story-text').textContent = ch.story;
     document.getElementById('story-lesson').textContent = ch.lesson;
     document.getElementById('modal-story').classList.add('open');
@@ -3120,10 +4324,11 @@ const App = (() => {
     battleSeq++;
     selected = null; legals = []; lastMove = null; arrows = []; aiBusy = false;
     hintStep = 0; hintSq = null; cachedHint = null;
+    markHintStep();
     savedGameId = null;
     shieldCount = 0;
     resetSaveButtons();
-    shieldOn = !passAndPlay && CHAPTERS[chapterIdx].level <= 3;
+    shieldOn = !passAndPlay && Store.levelOf(CHAPTERS[chapterIdx]) <= 3;
     updateToolBtns();
     document.getElementById('panel-battle').style.display = 'block';
     document.getElementById('panel-review').style.display = 'none';
@@ -3180,16 +4385,89 @@ const App = (() => {
   function updateToolBtns() {
     const sb = document.getElementById('btn-shield');
     sb.classList.toggle('on-emerald', shieldOn);
-    sb.textContent = shieldOn ? '🛡️ 수호 방패 ON' : '🛡️ 수호 방패 OFF';
+    sb.setAttribute('aria-pressed', shieldOn ? 'true' : 'false');
+    sb.title = shieldOn ? '수호 방패 ON · 위험한 수를 미리 멈춰 줘요' : '수호 방패 OFF · 위험해도 그냥 둬요';
 
     const hb = document.getElementById('btn-hawk');
-    hb.classList.toggle('on-crimson', hawkOn);
-    hb.textContent = hawkOn ? '📡 매의 눈 ON' : '📡 매의 눈 OFF';
+    hb.classList.toggle('on-sky', hawkOn);
+    hb.setAttribute('aria-pressed', hawkOn ? 'true' : 'false');
+    hb.title = hawkOn ? '매의 눈 ON · 위험한 칸과 공짜 기물을 표시해요' : '매의 눈 OFF · 위험 표시를 꺼요';
+
+    syncToggles();
+  }
+
+  function markHintStep() {
+    const b = document.getElementById('btn-hint');
+    if (!b) return;
+    if (hintStep > 0) b.dataset.step = String(hintStep);
+    else delete b.dataset.step;
   }
 
   function applyTheme(i) {
-    document.body.className = THEMES[i] || '';
-    Store.setTheme(i);
+    const t = Number(i) || 0;
+    document.body.className = THEMES[t] || '';
+    Store.setTheme(t);
+    syncThemeUI(t);
+  }
+
+  function syncThemeUI(t) {
+    const theme = (t == null) ? (Store.get().theme || 0) : t;
+    const seg = document.querySelectorAll('#theme-seg .theme-opt');
+    if (seg && seg.length) seg.forEach(b => b.classList.toggle('active', +b.dataset.t === theme));
+    const tb = document.getElementById('btn-theme');
+    if (tb) tb.title = `체스판 테마: ${THEME_NAMES[theme]} (누르면 다음 테마)`;
+  }
+
+  function updateSoundUI() {
+    const muted = SFX.isMuted();
+    const btn = document.getElementById('btn-sound');
+    if (btn) {
+      btn.textContent = muted ? '🔇' : '🔊';
+      btn.title = muted ? '소리 꺼짐 (누르면 켜기)' : '소리 켜짐 (누르면 끄기)';
+    }
+    const sw = document.getElementById('sw-sound');
+    if (sw) {
+      sw.classList.toggle('on', !muted);
+      sw.setAttribute('aria-checked', muted ? 'false' : 'true');
+    }
+  }
+
+  function syncToggles() {
+    const ss = document.getElementById('sw-shield');
+    if (ss) {
+      ss.classList.toggle('on', shieldOn);
+      ss.setAttribute('aria-checked', shieldOn ? 'true' : 'false');
+    }
+    const sh = document.getElementById('sw-hawk');
+    if (sh) {
+      sh.classList.toggle('on', hawkOn);
+      sh.setAttribute('aria-checked', hawkOn ? 'true' : 'false');
+    }
+  }
+
+  function syncSettings() {
+    syncThemeUI();
+    syncToggles();
+    updateSoundUI();
+  }
+
+  function openSettings() {
+    const input = document.getElementById('settings-sheet-url');
+    if (input) input.value = Cloud.getUrl() || '';
+    syncSettings();
+    document.getElementById('modal-settings').classList.add('open');
+  }
+
+  function connectSheetFromSettings() {
+    const input = document.getElementById('settings-sheet-url');
+    if (!Cloud.setUrl(input ? input.value : '')) {
+      toast('주소를 확인해 주세요. …/exec 로 끝나는 웹 앱 URL이에요.');
+      return;
+    }
+    setCloudChips();
+    syncSettings();
+    toast('☁️ 시트에 연결했어요!');
+    pullProgress(true);
   }
 
   function init() {
@@ -3243,10 +4521,51 @@ const App = (() => {
       applyTheme(next);
       toast(`🎨 체스판 테마: ${THEME_NAMES[next]}`);
     });
-    document.getElementById('btn-sound').addEventListener('click', e => {
-      e.target.textContent = SFX.toggle() ? '🔇' : '🔊';
+    document.getElementById('btn-sound').addEventListener('click', () => {
+      SFX.toggle();
+      updateSoundUI();
     });
     document.getElementById('btn-restart').addEventListener('click', startBattle);
+
+    // ⚙️ 설정 & 도구 안내 모달
+    document.getElementById('btn-settings').addEventListener('click', openSettings);
+    document.getElementById('btn-settings-close').addEventListener('click', () => document.getElementById('modal-settings').classList.remove('open'));
+    document.getElementById('sw-shield').addEventListener('click', () => {
+      shieldOn = !shieldOn;
+      updateToolBtns();
+      toast(shieldOn ? '🛡️ 수호 방패가 켜졌어요!' : '🛡️ 수호 방패를 껐어요.');
+    });
+    document.getElementById('sw-hawk').addEventListener('click', () => {
+      hawkOn = !hawkOn;
+      updateToolBtns();
+      renderBoard();
+      toast(hawkOn ? '📡 매의 눈이 켜졌어요!' : '📡 매의 눈을 껐어요.');
+    });
+    document.getElementById('sw-sound').addEventListener('click', () => {
+      SFX.toggle();
+      updateSoundUI();
+    });
+    document.querySelectorAll('#theme-seg .theme-opt').forEach(b => {
+      b.addEventListener('click', () => {
+        const t = +b.dataset.t;
+        applyTheme(t);
+        toast(`🎨 체스판 테마: ${THEME_NAMES[t]}`);
+      });
+    });
+    document.getElementById('btn-settings-sheet-save').addEventListener('click', connectSheetFromSettings);
+    document.getElementById('settings-sheet-url').addEventListener('keydown', e => { if (e.key === 'Enter') connectSheetFromSettings(); });
+    document.getElementById('btn-settings-sheet-help').addEventListener('click', () => {
+      document.getElementById('modal-settings').classList.remove('open');
+      openLinkHelp();
+    });
+    document.getElementById('btn-settings-coach').addEventListener('click', () => {
+      document.getElementById('modal-settings').classList.remove('open');
+      openCoachNotes();
+    });
+
+    // 🗺️ 정복 지도 관리자 모드 & 지역 연결
+    document.getElementById('btn-admin').addEventListener('click', toggleAdmin);
+    document.getElementById('btn-sheet-link').addEventListener('click', openLinkHelp);
 
     document.getElementById('btn-shield').addEventListener('click', () => {
       shieldOn = !shieldOn; updateToolBtns();
@@ -3270,6 +4589,7 @@ const App = (() => {
         hb.textContent = `💡 1단계 힌트: 초록색으로 빛나는 우리 ${PIECE_KR[p.type]}을(를) 움직여 보세요! (한 번 더 누르면 화살표 공개)`;
         hb.classList.add('show');
         SFX.sparkle();
+        markHintStep();
         renderBoard();
       } else {
         hintStep = 2;
@@ -3277,6 +4597,7 @@ const App = (() => {
         hb.textContent = AI.explainTactic(state, cachedHint.move);
         hb.classList.add('show');
         SFX.sparkle();
+        markHintStep();
         renderBoard();
       }
     });
@@ -3291,6 +4612,7 @@ const App = (() => {
       }
       lastMove = history.length ? history[history.length - 1].move : null;
       selected = null; legals = []; arrows = []; hintStep = 0; hintSq = null; cachedHint = null;
+      markHintStep();
       updateBattleUI('시간을 되돌렸어요! 다시 멋지게 작전을 짜볼까요?');
       renderBoard();
     });

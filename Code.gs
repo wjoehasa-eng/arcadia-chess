@@ -9,7 +9,7 @@
  *
  * 탭은 처음 호출될 때 자동으로 만들어집니다.
  *  - games    : 대국 기록 + 모봉 코칭 요청/피드백
- *  - progress : 챕터/훈련소 진행도
+ *  - progress : 지역 정복/훈련소 진행도 + 지역별 난이도
  *
  * 이 파일에는 시트 ID, 이메일, 전화번호 같은 개인정보가 들어가지 않습니다.
  */
@@ -22,7 +22,7 @@ var GAMES_HEADERS = [
   'pgn', 'final_fen', 'coach_status', 'coach_feedback', 'created_at', 'updated_at'
 ];
 
-var PROGRESS_HEADERS = ['id', 'date', 'chapters', 'dojo', 'updated_at'];
+var PROGRESS_HEADERS = ['id', 'date', 'chapters', 'dojo', 'levels', 'updated_at'];
 
 /* ---------------------------------------------------------------- web entry */
 
@@ -77,7 +77,7 @@ function handle_(req) {
 
 function ping_() {
   var games = sheet_(GAMES_SHEET, GAMES_HEADERS);
-  var progress = sheet_(PROGRESS_SHEET, PROGRESS_HEADERS);
+  var progress = progressSheet_();
   return {
     ok: true,
     app: 'arcadia-chess',
@@ -113,10 +113,26 @@ function sheet_(name, headers) {
 }
 
 function rows_(name, headers) {
-  var sh = sheet_(name, headers);
+  var sh = (name === PROGRESS_SHEET) ? progressSheet_() : sheet_(name, headers);
   var last = sh.getLastRow();
   if (last < 2) return [];
   return sh.getRange(2, 1, last - 1, headers.length).getValues();
+}
+
+/* progress 탭은 예전 5열(id,date,chapters,dojo,updated_at) 시트도 쓸 수 있게
+ * levels 열을 자동으로 끼워 넣는다. (기존 행은 그대로 보존) */
+function progressSheet_() {
+  var sh = sheet_(PROGRESS_SHEET, PROGRESS_HEADERS);
+  var width = PROGRESS_HEADERS.length;
+  if (typeof sh.getLastColumn === 'function') width = Math.max(sh.getLastColumn(), width);
+  var head = sh.getRange(1, 1, 1, width).getValues()[0].map(function (v) { return String(v).trim(); });
+  if (head.indexOf('levels') < 0 && typeof sh.insertColumnBefore === 'function') {
+    var at = head.indexOf('updated_at');
+    if (at < 0) at = 4;
+    sh.insertColumnBefore(at + 1);
+    sh.getRange(1, at + 1).setValue('levels').setFontWeight('bold');
+  }
+  return sh;
 }
 
 /* --------------------------------------------------------------- saveGame */
@@ -173,7 +189,7 @@ function saveProgress_(req) {
   var lock = LockService.getScriptLock();
   lock.waitLock(20000);
   try {
-    var sh = sheet_(PROGRESS_SHEET, PROGRESS_HEADERS);
+    var sh = progressSheet_();
     var rows = rows_(PROGRESS_SHEET, PROGRESS_HEADERS);
     var rowIdx = -1, prev = null;
     for (var i = 0; i < rows.length; i++) {
@@ -182,8 +198,9 @@ function saveProgress_(req) {
 
     var chapters = mergeIds_(splitIds_(prev ? prev[2] : ''), req.chapters || []);
     var dojo = mergeIds_(splitIds_(prev ? prev[3] : ''), req.dojo || []);
+    var levels = mergeLevels_(prev ? prev[4] : '', req.levels);
     var now = new Date().toISOString();
-    var rec = ['shared', (prev && prev[1]) ? prev[1] : now, chapters.join(','), dojo.join(','), now];
+    var rec = ['shared', (prev && prev[1]) ? prev[1] : now, chapters.join(','), dojo.join(','), levels, now];
 
     if (rowIdx > 0) sh.getRange(rowIdx, 1, 1, PROGRESS_HEADERS.length).setValues([rec]);
     else sh.appendRow(rec);
@@ -192,7 +209,8 @@ function saveProgress_(req) {
       ok: true,
       progress: {
         chapters: chapters.map(function (v) { return Number(v); }),
-        dojo: dojo
+        dojo: dojo,
+        levels: JSON.parse(levels || '{}')
       }
     };
   } finally {
@@ -210,12 +228,13 @@ function readProgress_() {
         ok: true,
         progress: {
           chapters: splitIds_(rows[i][2]).map(function (v) { return Number(v); }),
-          dojo: splitIds_(rows[i][3])
+          dojo: splitIds_(rows[i][3]),
+          levels: parseLevels_(rows[i][4])
         }
       };
     }
   }
-  return { ok: true, progress: { chapters: [], dojo: [] } };
+  return { ok: true, progress: { chapters: [], dojo: [], levels: {} } };
 }
 
 /* ----------------------------------------------------------------- notes */
@@ -291,4 +310,35 @@ function mergeIds_(base, incoming) {
     if (out.indexOf(v) < 0) out.push(v);
   }
   return out;
+}
+
+/* 지역별 난이도: {"1":3,"6":1} 처럼 저장. 1~8 밖의 값은 버린다. */
+function parseLevels_(raw) {
+  var out = {};
+  if (!raw) return out;
+  var src;
+  try { src = JSON.parse(String(raw)); } catch (e) { return out; }
+  if (!src || typeof src !== 'object') return out;
+  for (var k in src) {
+    var n = Number(src[k]);
+    if (!isFinite(n)) continue;
+    n = Math.round(n);
+    if (n < 1 || n > 8) continue;
+    out[String(k)] = n;
+  }
+  return out;
+}
+
+function mergeLevels_(prevRaw, incoming) {
+  var out = parseLevels_(prevRaw);
+  if (incoming && typeof incoming === 'object') {
+    for (var k in incoming) {
+      var n = Number(incoming[k]);
+      if (!isFinite(n)) continue;
+      n = Math.round(n);
+      if (n < 1 || n > 8) continue;
+      out[String(k)] = n;
+    }
+  }
+  return JSON.stringify(out);
 }
