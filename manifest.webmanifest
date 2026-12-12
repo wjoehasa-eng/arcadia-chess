@@ -1,0 +1,17 @@
+{
+  "name": "아르카디아 체스 연대기: 별빛 원정대",
+  "short_name": "아르카디아 체스",
+  "description": "아빠와 아이가 함께 두는 체스 모험 — 원정 지도, 필살기 훈련소, 결정적 순간 복기.",
+  "lang": "ko",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#0b1120",
+  "theme_color": "#0b1120",
+  "icons": [
+    { "src": "icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}
