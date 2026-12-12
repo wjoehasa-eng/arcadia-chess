@@ -1,12 +1,13 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 512 512">
-  <rect width="512" height="512" fill="#1d4ed8"/>
-  <rect y="404" width="512" height="108" fill="#1544a0"/>
-  <circle cx="256" cy="300" r="196" fill="#2f5fe0"/>
-  <g transform="translate(42.40,83.12) scale(9.6)">
-    <path d="M12.5 39.5 H33.5 V35.5 C33.5 31 29.5 28.5 29.5 23.5 C29.5 18.5 32.5 15 30 11 C27.8 8 22.8 8.2 19.5 10.5 L16.2 8.2 L15.2 12.5 C11.5 15.5 10.5 21 12.8 24 C15.2 26 18.8 24 20.2 22 C19.2 26.5 14.5 29.5 12.5 35.5 Z" fill="#ffffff"/>
-    <rect x="10.8" y="36.3" width="24.4" height="4.4" rx="1.6" fill="#fbbf24"/>
-    <circle cx="18.8" cy="15.2" r="1.55" fill="#1d4ed8"/>
+  <rect width="512" height="512" fill="#1e40af"/>
+  <rect y="404" width="512" height="108" fill="#16307e"/>
+  <circle cx="256" cy="300" r="198" fill="#2f5fe0"/>
+  <g transform="translate(40.18,89.82) scale(9.7)">
+    <path d="M12.5 39.4 H33.5 V35.4 C33.5 31 29.5 28.4 29.5 23.4 C29.5 18.4 32.5 15 30 11 C27.8 8 22.8 8.2 19.5 10.5 L16.2 8.2 L15.2 12.5 C11.5 15.5 10.5 21 12.8 24 C15.2 26 18.8 24 20.2 22 C19.2 26.5 14.5 29.5 12.5 35.4 Z" fill="#fffdf6" stroke="#152238" stroke-width="1.05" stroke-linejoin="round" stroke-linecap="round"/>
+    <rect x="11.4" y="36.4" width="23.2" height="4.2" rx="1.9" fill="#f7b500" stroke="#152238" stroke-width="1.05"/>
+    <path d="M17.4 16.6 C19.6 13.6 24 12.6 27 14.2" fill="none" stroke="#f7b500" stroke-width="2.2" stroke-linecap="round"/>
+    <circle cx="19.1" cy="15.6" r="1.9" fill="#38bdf8" stroke="#152238" stroke-width="0.7"/>
   </g>
-  <path d="M150 158 L150 96 L204 132 L256 74 L308 132 L362 96 L362 158 Z" fill="#fbbf24"/>
-  <rect x="150" y="164" width="212" height="17" rx="8.5" fill="#fbbf24"/>
+  <path d="M150 156 L150 94 L204 130 L256 72 L308 130 L362 94 L362 156 Z" fill="#f7b500" stroke="#152238" stroke-width="8" stroke-linejoin="round"/>
+  <rect x="150" y="162" width="212" height="18" rx="9" fill="#f7b500" stroke="#152238" stroke-width="8"/>
 </svg>

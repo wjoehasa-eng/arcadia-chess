@@ -2098,6 +2098,7 @@ const App = (() => {
   let shieldCount = 0;
   let savedGameId = null;
   let progressTimer = null;
+  let battleSeq = 0;
 
   // 협동 도구
   let shieldOn = true;
@@ -2373,6 +2374,8 @@ const App = (() => {
     }
     return Promise.all(jobs).then(() => {
       animating = false;
+      const layer = document.getElementById('move-layer');
+      if (layer) layer.innerHTML = '';   // 착지 직전 잔상(고스트) 제거
       renderBoard();
       if (mover) landingBounce(move.to.r, move.to.c, mover.type === 'n' ? 1.2 : 1.09);
       return after;
@@ -2639,6 +2642,7 @@ const App = (() => {
 
     const st = Chess.status(state);
     const inChk = Chess.inCheck(state, state.turn);
+    const seq = battleSeq;
     const ch = CHAPTERS[chapterIdx];
     let speech = null;
     if (!passAndPlay) {
@@ -2648,6 +2652,7 @@ const App = (() => {
     updateBattleUI(speech);
 
     const land = () => {
+      if (seq !== battleSeq) return;
       if (wasCapture) hitFX(m.to.r, m.to.c);
       if (inChk) SFX.check();
       else if (wasCapture) { SFX.capture(); burstParticles(m.to.r, m.to.c, before.turn === 'w' ? '#fcd34d' : '#f43f5e'); }
@@ -2666,9 +2671,10 @@ const App = (() => {
     aiBusy = true;
     updateBattleUI();
     const ch = CHAPTERS[chapterIdx];
+    const seq = battleSeq;
     const thinkMs = 650 + Math.random() * 110;
     setTimeout(() => {
-      if (mode !== 'battle' || passAndPlay || state.turn !== 'b') {
+      if (seq !== battleSeq || mode !== 'battle' || passAndPlay || state.turn !== 'b') {
         aiBusy = false;
         updateBattleUI();
         return;
@@ -3111,6 +3117,7 @@ const App = (() => {
     mode = 'battle';
     state = Chess.fromFEN();
     history = [];
+    battleSeq++;
     selected = null; legals = []; lastMove = null; arrows = []; aiBusy = false;
     hintStep = 0; hintSq = null; cachedHint = null;
     savedGameId = null;
