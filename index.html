@@ -1177,6 +1177,188 @@
     margin: -2px 0 8px 0;
   }
 
+  /* 스토리 모달 안의 지역 난이도 설정 (− [Lv.X ▾] +) */
+  .story-lv-row {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 7px;
+    flex-wrap: wrap;
+    margin: 2px 0 10px 0;
+  }
+  .story-lv-row .lv-step {
+    width: 32px;
+    height: 32px;
+    font-size: 16px;
+    border-radius: 9px;
+  }
+  .story-lv-pick {
+    height: 32px;
+    border-radius: 9px;
+    border: 1px solid rgba(245, 158, 11, 0.45);
+    background: rgba(245, 158, 11, 0.14);
+    color: var(--gold-light);
+    font-size: 12px;
+    font-weight: 800;
+    padding: 0 4px;
+    cursor: pointer;
+    touch-action: manipulation;
+  }
+  .story-lv-pick option { background: #162238; color: #f1f5f9; }
+  .story-lv-note {
+    flex: 1 0 100%;
+    font-size: 10.5px;
+    font-weight: 700;
+    color: var(--text-sub);
+  }
+
+  /* ================= 첫 화면 — 출전 / 2인 대국 선택 ================= */
+  .start-box { max-width: 428px; padding: 18px 18px 16px; }
+  .start-crest {
+    width: 58px;
+    height: 58px;
+    margin: 0 auto 8px;
+    border-radius: 17px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 30px;
+    background: linear-gradient(150deg, #fbbf24, #b45309);
+    box-shadow: 0 10px 24px rgba(245, 158, 11, 0.28);
+  }
+  .start-title { font-size: 17px; font-weight: 900; color: var(--gold-light); margin: 0 0 3px 0; letter-spacing: -0.2px; }
+  .start-sub { font-size: 11.5px; font-weight: 700; color: var(--text-sub); margin: 0 0 2px 0; }
+  .start-shards { font-size: 11px; font-weight: 800; color: #6ee7b7; margin: 6px 0 0 0; }
+  .start-choice { display: flex; flex-direction: column; gap: 9px; margin: 14px 0 0 0; }
+  .start-big {
+    width: 100%;
+    min-height: 66px;
+    border-radius: 16px;
+    border: 1px solid rgba(148, 163, 184, 0.25);
+    background: rgba(30, 41, 59, 0.9);
+    color: var(--text-main);
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 10px 14px;
+    text-align: left;
+    cursor: pointer;
+    transition: transform 0.12s, box-shadow 0.15s, border-color 0.15s;
+    touch-action: manipulation;
+  }
+  .start-big:active { transform: scale(0.985); }
+  .start-big .sb-ico { font-size: 27px; line-height: 1; flex-shrink: 0; }
+  .start-big .sb-txt { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+  .start-big .sb-txt b { font-size: 15.5px; font-weight: 900; letter-spacing: -0.2px; }
+  .start-big .sb-txt span { font-size: 11px; font-weight: 700; color: #cbd5e1; }
+  .start-big .sb-arrow { margin-left: auto; font-size: 15px; color: var(--text-sub); flex-shrink: 0; }
+  #btn-start-adventure {
+    border-color: rgba(245, 158, 11, 0.75);
+    background: linear-gradient(135deg, rgba(245, 158, 11, 0.96), rgba(217, 119, 6, 0.96));
+    box-shadow: 0 8px 22px rgba(245, 158, 11, 0.22);
+  }
+  #btn-start-adventure .sb-txt b, #btn-start-adventure .sb-txt span, #btn-start-adventure .sb-arrow { color: #1a1206; }
+  #btn-start-passplay {
+    border-color: rgba(16, 185, 129, 0.7);
+    background: linear-gradient(135deg, rgba(16, 185, 129, 0.95), rgba(4, 120, 87, 0.95));
+    box-shadow: 0 8px 22px rgba(16, 185, 129, 0.2);
+  }
+  #btn-start-passplay .sb-txt b, #btn-start-passplay .sb-arrow { color: #06251c; }
+  #btn-start-passplay .sb-txt span { color: #052e22; opacity: 0.82; }
+  .start-pvp-row {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-top: 10px;
+    padding: 8px 10px;
+    border-radius: 12px;
+    background: rgba(56, 189, 248, 0.08);
+    border: 1px solid rgba(56, 189, 248, 0.24);
+    text-align: left;
+  }
+  .start-pvp-row .set-ico { font-size: 16px; }
+  .start-pvp-row .set-txt b { font-size: 11.5px; }
+  .start-pvp-row .set-txt span { font-size: 10px; }
+  .side-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    margin-top: 7px;
+    padding: 7px 10px;
+    border-radius: 12px;
+    background: rgba(30, 41, 59, 0.6);
+    border: 1px solid rgba(148, 163, 184, 0.18);
+    text-align: left;
+  }
+  .side-row .side-label { font-size: 11px; font-weight: 800; color: var(--text-sub); }
+  .side-seg {
+    display: flex;
+    gap: 4px;
+    padding: 3px;
+    border-radius: 10px;
+    background: rgba(15, 23, 42, 0.8);
+    border: 1px solid rgba(148, 163, 184, 0.18);
+    transition: opacity 0.15s;
+  }
+  .side-seg.dim { opacity: 0.4; }
+  .side-opt {
+    border: 1px solid transparent;
+    background: transparent;
+    color: var(--text-sub);
+    border-radius: 7px;
+    padding: 5px 8px;
+    font-size: 11px;
+    font-weight: 800;
+    cursor: pointer;
+    white-space: nowrap;
+    touch-action: manipulation;
+    transition: all 0.12s;
+  }
+  .side-opt.on {
+    background: rgba(245, 158, 11, 0.2);
+    border-color: rgba(245, 158, 11, 0.6);
+    color: var(--gold-light);
+  }
+  .start-mini { display: flex; gap: 6px; margin-top: 10px; }
+  .start-mini .btn { flex: 1 1 0; min-height: 34px; padding: 6px 4px; font-size: 11px; border-radius: 10px; }
+  .start-close {
+    position: absolute;
+    top: 10px;
+    right: 10px;
+    width: 30px;
+    height: 30px;
+    border-radius: 9px;
+    border: 1px solid rgba(148, 163, 184, 0.25);
+    background: rgba(30, 41, 59, 0.9);
+    color: var(--text-sub);
+    font-size: 13px;
+    font-weight: 900;
+    cursor: pointer;
+    touch-action: manipulation;
+  }
+  #modal-start .modal-box { position: relative; }
+
+  /* 다시 시작 확인 경고 */
+  .confirm-box { max-width: 348px; }
+  .confirm-box .modal-title { font-size: 17px; }
+  .confirm-row { display: flex; gap: 9px; }
+  .confirm-row .btn { flex: 1 1 0; min-height: 46px; font-size: 13px; }
+
+  /* 2인 대국 — 아이(백)만 전투도구 사용 시 흑 차례 잠금 */
+  .tool-ico.locked {
+    opacity: 0.36;
+    filter: grayscale(0.85);
+    cursor: not-allowed;
+    box-shadow: none;
+  }
+  .tool-ico.locked.on-emerald,
+  .tool-ico.locked.on-sky {
+    background: rgba(30, 41, 59, 0.8);
+    border-color: rgba(148, 163, 184, 0.22);
+  }
+  .tool-ico.locked:active { transform: none; }
+
   /* 기물 점수 현황 (보스 카드) */
   .score-wrap { display: flex; align-items: center; gap: 6px; flex-shrink: 0; }
   .score-line { font-size: 10px; font-weight: 800; color: var(--text-sub); white-space: nowrap; }
@@ -1832,6 +2014,49 @@
 
 <div id="toast"></div>
 
+<!-- 모달 0: 첫 화면 — 출전 / 2인 대국 선택 -->
+<div class="modal-bg" id="modal-start">
+  <div class="modal-box start-box">
+    <button class="start-close" id="btn-start-close" aria-label="닫고 보던 판 보기">✕</button>
+    <div class="start-crest">♟️</div>
+    <h2 class="start-title">아르카디아 체스 연대기</h2>
+    <p class="start-sub">어떻게 놀까요? 하나를 골라 주세요!</p>
+    <p class="start-shards" id="start-shards">✦ 정복한 지역 0 / 17</p>
+
+    <div class="start-choice">
+      <button class="start-big" id="btn-start-adventure">
+        <span class="sb-ico">⚔️</span>
+        <span class="sb-txt"><b>출전 (1인 모험)</b><span>지도에서 지역을 골라 보스와 대결해요</span></span>
+        <span class="sb-arrow">›</span>
+      </button>
+      <button class="start-big" id="btn-start-passplay">
+        <span class="sb-ico">👥</span>
+        <span class="sb-txt"><b>2인 대국 (둘이서 대결)</b><span>한 화면에서 번갈아 두며 겨뤄요</span></span>
+        <span class="sb-arrow">›</span>
+      </button>
+    </div>
+
+    <div class="start-pvp-row" id="start-pvp-row">
+      <span class="set-ico">🧒</span>
+      <div class="set-txt"><b>아이만 전투도구 사용</b><span>아이 차례에만 힌트·방패·무르기를 켜요</span></div>
+      <button class="switch on" id="sw-pvp-kids" role="switch" aria-checked="true" aria-label="2인 대국에서 아이만 전투도구 사용"><span class="knob"></span></button>
+    </div>
+    <div class="side-row" id="start-side-row">
+      <span class="side-label">아이 진영</span>
+      <div class="side-seg" id="start-kid-side" role="group" aria-label="2인 대국에서 아이가 둘 진영">
+        <button class="side-opt on" data-side="w" aria-pressed="true">♙ 백 (선공)</button>
+        <button class="side-opt" data-side="b" aria-pressed="false">♟ 흑 (후공)</button>
+      </div>
+    </div>
+
+    <div class="start-mini">
+      <button class="btn" id="btn-start-dojo">⚔️ 훈련소</button>
+      <button class="btn" id="btn-start-sheet">☁️ 시트 연결</button>
+      <button class="btn" id="btn-start-settings">⚙️ 설정</button>
+    </div>
+  </div>
+</div>
+
 <!-- 모달 1: 대한민국 정복 지도 -->
 <div class="modal-bg" id="modal-map">
   <div class="modal-box wide map-box">
@@ -1843,7 +2068,7 @@
       <button class="admin-btn" id="btn-admin" aria-pressed="false">👑 관리자</button>
     </div>
     <p class="modal-desc" style="margin-top:8px; margin-bottom:8px;">
-      서울부터 제주까지, 대한민국 17개 시·도에 흩어진 별빛 조각을 되찾아 지도를 밝혀요! 지역을 누른 뒤 <b>출전</b>을 누르면 돼요.
+      서울부터 제주까지, 대한민국 17개 시·도에 흩어진 별빛 조각을 되찾아 지도를 밝혀요! 지역을 누르면 보스 이야기와 <b>난이도 설정</b>이 열려요.
     </p>
     <div class="map-legend">
       <span class="easy">Lv.1–2 아이용</span>
@@ -1878,9 +2103,29 @@
     <div style="font-size:12px; font-weight:800; color:var(--sky); margin-bottom:4px;" id="story-chapter-tag">제1장 · 서울</div>
     <h2 class="modal-title" id="story-title">허술한 고블린 척후병 '픽스'</h2>
     <div class="story-level" id="story-level">Lv.1 입문 (~400)</div>
+    <div class="story-lv-row" id="story-lv-row">
+      <button class="lv-step" id="story-lv-down" aria-label="난이도 한 단계 내리기" title="난이도 한 단계 내리기">−</button>
+      <select class="story-lv-pick" id="story-lv-select" aria-label="이 지역 대국 난이도" title="눌러서 이 지역 난이도를 바꿔요"></select>
+      <button class="lv-step" id="story-lv-up" aria-label="난이도 한 단계 올리기" title="난이도 한 단계 올리기">+</button>
+      <span class="story-lv-note" id="story-lv-note">🎚️ 여기서 고른 난이도는 이 지역에 자동 저장돼요.</span>
+    </div>
     <p class="modal-desc" id="story-text"></p>
     <div style="background:rgba(16,185,129,0.12); border:1px solid rgba(16,185,129,0.35); border-radius:12px; padding:8px 12px; font-size:12.5px; color:#a7f3d0; margin-bottom:16px;" id="story-lesson"></div>
     <button class="btn gold" id="btn-start-chapter" style="width:100%; font-size:15px;">⚔️ 출전하기!</button>
+    <button class="btn" id="btn-story-back" style="width:100%; margin-top:8px; min-height:38px; font-size:12px; background:none; border-color:rgba(148,163,184,0.18);">← 다른 지역 고르기</button>
+  </div>
+</div>
+
+<!-- 모달 2-1: 다시 시작 확인 경고 -->
+<div class="modal-bg" id="modal-confirm">
+  <div class="modal-box confirm-box">
+    <div style="font-size:40px; margin-bottom:4px;">🔄</div>
+    <h2 class="modal-title">정말 처음부터 다시 시작할까요?</h2>
+    <p class="modal-desc" id="confirm-desc">지금까지 둔 수가 모두 사라지고 처음 자리로 돌아가요.</p>
+    <div class="confirm-row">
+      <button class="btn emerald" id="confirm-cancel">계속 둘게요</button>
+      <button class="btn" id="confirm-ok" style="border-color:rgba(244,63,94,0.55); background:rgba(244,63,94,0.16); color:#fecdd3;">다시 시작</button>
+    </div>
   </div>
 </div>
 
@@ -1998,6 +2243,20 @@
       <div class="set-row">
         <span class="set-ico">☁️</span>
         <div class="set-txt"><b>시트 저장 &amp; 모봉 코칭</b><span>이 대국의 기보를 구글 시트에 저장하고 모봉 코칭을 요청해요.</span></div>
+      </div>
+
+      <div class="set-sec-title">2인 대국</div>
+      <div class="set-row" style="border-bottom:none;">
+        <span class="set-ico">🧒</span>
+        <div class="set-txt"><b>아이만 전투도구 사용</b><span>켜면 아이 진영 차례에만 수호 방패·매의 눈·작전 힌트·한 수 무르기를 쓸 수 있고, 어른 차례에는 잠가요.</span></div>
+        <button class="switch on" id="sw-pvp-kids-settings" role="switch" aria-checked="true" aria-label="2인 대국에서 아이만 전투도구 사용"><span class="knob"></span></button>
+      </div>
+      <div class="side-row" style="margin-bottom:8px;">
+        <span class="side-label">아이 진영</span>
+        <div class="side-seg" id="set-kid-side" role="group" aria-label="2인 대국에서 아이가 둘 진영">
+          <button class="side-opt on" data-side="w" aria-pressed="true">♙ 백 (선공)</button>
+          <button class="side-opt" data-side="b" aria-pressed="false">♟ 흑 (후공)</button>
+        </div>
       </div>
 
       <div class="set-sec-title">AI 난이도</div>
@@ -3080,11 +3339,13 @@ const DOJO_PUZZLES = [
    ============================================================================ */
 const Store = (() => {
   const K = 'arcadia_chess_v2';
-  let d = { clearedChapters: [], clearedDojo: [], theme: 0, levels: {} };
+  let d = { clearedChapters: [], clearedDojo: [], theme: 0, levels: {}, pvpKidsOnly: true, pvpKidSide: 'w' };
   try { const s = JSON.parse(localStorage.getItem(K)); if (s) d = { ...d, ...s }; } catch (e) {}
   if (!Array.isArray(d.clearedChapters)) d.clearedChapters = [];
   if (!Array.isArray(d.clearedDojo)) d.clearedDojo = [];
   if (!d.levels || typeof d.levels !== 'object') d.levels = {};
+  if (typeof d.pvpKidsOnly !== 'boolean') d.pvpKidsOnly = true;
+  if (d.pvpKidSide !== 'w' && d.pvpKidSide !== 'b') d.pvpKidSide = 'w';
 
   function save() { try { localStorage.setItem(K, JSON.stringify(d)); } catch (e) {} }
   function normLv(v) {
@@ -3120,6 +3381,11 @@ const Store = (() => {
       save();
     },
     resetLevels() { d.levels = {}; save(); },
+    // 2인 대국 — 아이만 전투도구 사용 여부와 아이 진영('w'|'b')
+    pvpKidsOnly() { return d.pvpKidsOnly !== false; },
+    pvpKidSide() { return d.pvpKidSide === 'b' ? 'b' : 'w'; },
+    setPvpKidsOnly(on) { d.pvpKidsOnly = !!on; save(); },
+    setPvpKidSide(side) { d.pvpKidSide = side === 'b' ? 'b' : 'w'; save(); },
     merge(src) {
       let changed = false;
       (src && src.chapters || []).forEach(id => {
@@ -3407,13 +3673,16 @@ const App = (() => {
           sq.insertAdjacentHTML('beforeend', '<div class="check-ring"></div><div class="check-ring delay"></div>');
         }
 
-        // 매의 눈 (공격받는 내 기물 + 공짜 적 기물)
-        if (mode === 'battle' && hawkOn && !passAndPlay) {
-          if (p && p.color === 'w' && p.type !== 'k' && Chess.isAttacked(cur, r, c, 'b') && !Chess.isAttacked(cur, r, c, 'w')) {
+        // 매의 눈 (공격받는 내 기물 + 공짜 적 기물) — 2인 대국에서는 지금 둘 차례 기준
+        const hawkAid = mode === 'battle' && hawkOn && !pvpToolsLocked();
+        if (hawkAid) {
+          const me = passAndPlay ? cur.turn : 'w';
+          const opp = me === 'w' ? 'b' : 'w';
+          if (p && p.color === me && p.type !== 'k' && Chess.isAttacked(cur, r, c, opp) && !Chess.isAttacked(cur, r, c, me)) {
             sq.classList.add('hawk-danger');
             sq.insertAdjacentHTML('beforeend', '<div class="badge-float danger">!</div>');
           }
-          if (p && p.color === 'b' && p.type !== 'k' && Chess.isAttacked(cur, r, c, 'w') && !Chess.isAttacked(cur, r, c, 'b')) {
+          if (p && p.color === opp && p.type !== 'k' && Chess.isAttacked(cur, r, c, me) && !Chess.isAttacked(cur, r, c, opp)) {
             sq.classList.add('hawk-free');
             sq.insertAdjacentHTML('beforeend', '<div class="badge-float free">★</div>');
           }
@@ -3719,6 +3988,9 @@ const App = (() => {
       ms.innerHTML = history.map((h, i) => `<span class="move-pill">${i % 2 === 0 ? Math.floor(i/2)+1 + '.' : ''}${h.notation}</span>`).join('');
       ms.scrollLeft = ms.scrollWidth;
     }
+
+    // 2인 대국에서 아이 차례가 아니면 전투도구를 잠근다
+    syncPvpToolLock();
   }
 
   /* ---------- 탭-투-무브 ---------- */
@@ -4467,9 +4739,9 @@ const App = (() => {
       `<g aria-label="울릉도와 독도">${dots}</g>`;
 
     svg.querySelectorAll('.kr-region').forEach(g => {
-      g.addEventListener('click', () => selectRegion(+g.dataset.idx));
+      g.addEventListener('click', () => selectRegion(+g.dataset.idx, true));
       g.addEventListener('keydown', e => {
-        if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); selectRegion(+g.dataset.idx); }
+        if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); selectRegion(+g.dataset.idx, true); }
       });
     });
   }
@@ -4489,7 +4761,7 @@ const App = (() => {
       `<div class="lv-bar t-${lvTier(lv)}">${bars}</div>` +
       `<div class="rc-desc">${info.desc}</div>` +
       `<div class="rc-state ${done ? 'done' : ''}">${done ? '✦ 정복 완료' : '✧ 아직 미정복'}</div>` +
-      `<button class="btn gold" id="btn-region-go" style="width:100%; margin-top:9px; min-height:40px;">⚔️ ${ch.region} 출전하기</button>`;
+      `<button class="btn gold" id="btn-region-go" style="width:100%; margin-top:9px; min-height:40px;">⚔️ ${ch.region} 출전 준비</button>`;
   }
 
   function renderRegionList(sel) {
@@ -4503,7 +4775,7 @@ const App = (() => {
         `<span class="rl-name">${idx + 1}. ${ch.region}</span>` +
         `<span class="rl-lv">Lv.${lv}</span></button>`;
     }).join('');
-    el.querySelectorAll('.rl-item').forEach(b => b.addEventListener('click', () => selectRegion(+b.dataset.idx)));
+    el.querySelectorAll('.rl-item').forEach(b => b.addEventListener('click', () => selectRegion(+b.dataset.idx, true)));
   }
 
   function renderAdminPanel() {
@@ -4568,10 +4840,8 @@ const App = (() => {
     card.innerHTML = regionCardHtml(mapSel);
     const go = document.getElementById('btn-region-go');
     if (go) go.addEventListener('click', () => {
-      chapterIdx = mapSel;
-      passAndPlay = false;
-      document.getElementById('modal-map').classList.remove('open');
-      openStoryIntro(chapterIdx);
+      closeModal('modal-map');
+      openStoryIntro(mapSel);
     });
 
     document.getElementById('btn-admin').classList.toggle('on', adminOn);
@@ -4591,9 +4861,14 @@ const App = (() => {
     }
   }
 
-  function selectRegion(idx) {
+  // 지도에서 지역을 고르면 바로 대결이 아니라 보스 스토리 & 난이도 설정으로 넘어간다
+  function selectRegion(idx, toStory) {
     mapSel = Math.max(0, Math.min(CHAPTERS.length - 1, idx));
     refreshMap();
+    if (toStory) {
+      closeModal('modal-map');
+      openStoryIntro(mapSel);
+    }
   }
 
   function openMap() {
@@ -4612,7 +4887,7 @@ const App = (() => {
     const el = document.getElementById(id);
     if (el) el.classList.remove('open');
   }
-  const DISMISS_ON_BACKDROP = ['modal-map', 'modal-settings', 'modal-story', 'modal-coach', 'modal-link'];
+  const DISMISS_ON_BACKDROP = ['modal-confirm', 'modal-map', 'modal-settings', 'modal-story', 'modal-coach', 'modal-link', 'modal-start'];
 
   function toggleAdmin() {
     adminOn = !adminOn;
@@ -4620,17 +4895,96 @@ const App = (() => {
     toast(adminOn ? '👑 관리자 모드 — 지역별 난이도를 바꿀 수 있어요.' : '👑 관리자 모드를 잠갔어요.');
   }
 
-  function openStoryIntro(idx) {
-    const ch = CHAPTERS[idx];
+  /* ---------- 2인 대국 시작 ---------- */
+  function startPassPlay() {
+    passAndPlay = true;
+    startBattle();
+    toast(Store.pvpKidsOnly()
+      ? `👥 2인 대국 시작 — 아이(${sideName(Store.pvpKidSide())}) 차례에만 전투도구를 쓸 수 있어요.`
+      : '👥 2인 대국을 시작해요. 번갈아 두면 돼요!');
+  }
+
+  /* ---------- 첫 화면 (출전 / 2인 대국) ---------- */
+  function openStart() {
+    const p = document.getElementById('start-shards');
+    if (p) p.textContent = `✦ 정복한 지역 ${clearedIds().length} / ${CHAPTERS.length}`;
+    syncPvpOptionUI();
+    document.getElementById('modal-start').classList.add('open');
+  }
+
+  /* ---------- 스토리 & 난이도 설정 ---------- */
+  let storyIdx = 0;
+
+  function renderStoryLevel() {
+    const ch = CHAPTERS[storyIdx];
     const lv = Store.levelOf(ch);
     const info = lvInfo(lv);
+    document.getElementById('story-level').textContent = `Lv.${lv} ${info.name} (~${info.elo}) · ${info.desc}`;
+    const sel = document.getElementById('story-lv-select');
+    if (sel) {
+      if (!sel.options.length) sel.innerHTML = LEVELS.map(l => `<option value="${l.lv}">Lv.${l.lv} ${l.name}</option>`).join('');
+      if (sel.value !== String(lv)) sel.value = String(lv);
+    }
+    const down = document.getElementById('story-lv-down');
+    const up = document.getElementById('story-lv-up');
+    if (down) down.disabled = lv <= 1;
+    if (up) up.disabled = lv >= 8;
+    const note = document.getElementById('story-lv-note');
+    if (note) note.textContent = `🎚️ ${ch.region} 난이도는 자동 저장됩니다 · Lv.${lv} ${info.name}`;
+  }
+
+  // 스토리 단계에서 바꾼 난이도를 지역 난이도로 바로 저장한다
+  function setStoryLevel(n) {
+    const ch = CHAPTERS[storyIdx];
+    const lv = Math.max(1, Math.min(8, Math.round(Number(n)) || 1));
+    const prev = Store.levelOf(ch);
+    if (prev !== lv) {
+      Store.setLevel(ch.id, lv);
+      pushProgress();
+      const info = lvInfo(lv);
+      toast(`🎚️ ${ch.region} 난이도를 Lv.${lv} ${info.name}(~${info.elo})으로 저장했어요!`);
+    }
+    renderStoryLevel();
+    return lv;
+  }
+
+  function openStoryIntro(idx) {
+    storyIdx = Math.max(0, Math.min(CHAPTERS.length - 1, idx));
+    mapSel = storyIdx;
+    const ch = CHAPTERS[storyIdx];
     document.getElementById('story-portrait').innerHTML = ch.svg;
     document.getElementById('story-chapter-tag').textContent = ch.zone;
     document.getElementById('story-title').textContent = ch.name;
-    document.getElementById('story-level').textContent = `Lv.${lv} ${info.name} (~${info.elo}) · ${info.desc}`;
     document.getElementById('story-text').textContent = ch.story;
     document.getElementById('story-lesson').textContent = ch.lesson;
+    renderStoryLevel();
     document.getElementById('modal-story').classList.add('open');
+  }
+
+  // 스토리 단계에서 출전 → 그 지역의 1인 대결 시작
+  function startChapter() {
+    chapterIdx = storyIdx;
+    passAndPlay = false;
+    closeModal('modal-story');
+    startBattle();
+  }
+
+  function backToMapFromStory() {
+    closeModal('modal-story');
+    mapSel = storyIdx;
+    refreshMap();
+    document.getElementById('modal-map').classList.add('open');
+  }
+
+  /* ---------- 다시 시작 확인 경고 ---------- */
+  function openRestartConfirm() {
+    const d = document.getElementById('confirm-desc');
+    if (d) {
+      d.textContent = history.length
+        ? `지금까지 ${history.length}수 둔 기록이 모두 사라지고 처음 자리로 돌아가요.`
+        : '아직 둔 수는 없지만, 판을 처음 자리에서 새로 시작해요.';
+    }
+    document.getElementById('modal-confirm').classList.add('open');
   }
 
   function startBattle() {
@@ -4734,6 +5088,80 @@ const App = (() => {
     hb.title = hawkOn ? '매의 눈 ON · 위험한 칸과 공짜 기물을 표시해요' : '매의 눈 OFF · 위험 표시를 꺼요';
 
     syncToggles();
+    syncPvpToolLock();
+  }
+
+  /* ---------- 2인 대국 — 아이만 전투도구 사용 ---------- */
+  const PVP_TOOLS = ['btn-shield', 'btn-hawk', 'btn-hint', 'btn-undo'];
+  const sideName = c => (c === 'b' ? '흑' : '백');
+
+  // 지금 이 차례에 전투도구를 잠가야 하나?
+  function pvpToolsLocked() {
+    if (!passAndPlay || mode !== 'battle') return false;
+    if (!Store.pvpKidsOnly()) return false;
+    return state.turn !== Store.pvpKidSide();
+  }
+
+  function syncPvpToolLock() {
+    const locked = pvpToolsLocked();
+    const kids = sideName(Store.pvpKidSide());
+    PVP_TOOLS.forEach(id => {
+      const b = document.getElementById(id);
+      if (!b) return;
+      b.classList.toggle('locked', locked);
+      b.setAttribute('aria-disabled', locked ? 'true' : 'false');
+      if (locked) {
+        if (b.dataset.baseTitle === undefined) b.dataset.baseTitle = b.title || '';
+        b.title = `🧒 아이(${kids}) 차례에만 쓸 수 있는 도구예요`;
+      } else if (b.dataset.baseTitle !== undefined) {
+        b.title = b.dataset.baseTitle;
+        delete b.dataset.baseTitle;
+      }
+    });
+  }
+
+  // 잠긴 도구를 눌렀을 때 안내하고 동작을 막는다
+  function blockedByPvp() {
+    if (!pvpToolsLocked()) return false;
+    toast(`🧒 아이(${sideName(Store.pvpKidSide())}) 차례에만 전투도구를 쓸 수 있어요.`);
+    return true;
+  }
+
+  function syncPvpOptionUI() {
+    const on = Store.pvpKidsOnly();
+    const side = Store.pvpKidSide();
+    ['sw-pvp-kids', 'sw-pvp-kids-settings'].forEach(id => {
+      const b = document.getElementById(id);
+      if (!b) return;
+      b.classList.toggle('on', on);
+      b.setAttribute('aria-checked', on ? 'true' : 'false');
+    });
+    ['start-kid-side', 'set-kid-side'].forEach(id => {
+      const seg = document.getElementById(id);
+      if (!seg || !seg.querySelectorAll) return;
+      seg.classList.toggle('dim', !on);
+      seg.querySelectorAll('.side-opt').forEach(b => {
+        const sel = b.dataset.side === side;
+        b.classList.toggle('on', sel);
+        b.setAttribute('aria-pressed', sel ? 'true' : 'false');
+      });
+    });
+    syncPvpToolLock();
+  }
+
+  function togglePvpKidsOnly() {
+    const next = !Store.pvpKidsOnly();
+    Store.setPvpKidsOnly(next);
+    syncPvpOptionUI();
+    toast(next
+      ? `🧒 아이(${sideName(Store.pvpKidSide())}) 차례에만 전투도구를 쓸 수 있게 했어요.`
+      : '🧒 2인 대국에서 양쪽 모두 전투도구를 쓸 수 있어요.');
+  }
+
+  function setPvpKidSide(side) {
+    Store.setPvpKidSide(side);
+    syncPvpOptionUI();
+    toast(`🧒 아이 진영을 ${sideName(Store.pvpKidSide())}(${side === 'b' ? '후공' : '선공'})으로 바꿨어요.`);
   }
 
   function markHintStep() {
@@ -4801,6 +5229,7 @@ const App = (() => {
   function syncSettings() {
     syncThemeUI();
     syncToggles();
+    syncPvpOptionUI();
     updateSoundUI();
     syncLevelControls();
   }
@@ -4828,17 +5257,41 @@ const App = (() => {
   function init() {
     applyTheme(Store.get().theme || 0);
 
+    // 첫 화면 — 출전(지도) / 2인 대국 선택
+    document.getElementById('btn-start-adventure').addEventListener('click', () => {
+      closeModal('modal-start');
+      passAndPlay = false;
+      mapSel = chapterIdx;
+      refreshMap();
+      document.getElementById('modal-map').classList.add('open');
+    });
+    document.getElementById('btn-start-passplay').addEventListener('click', () => {
+      closeModal('modal-start');
+      startPassPlay();
+    });
+    document.getElementById('btn-start-close').addEventListener('click', () => closeModal('modal-start'));
+    document.getElementById('btn-start-dojo').addEventListener('click', () => { closeModal('modal-start'); openDojo(); });
+    document.getElementById('btn-start-sheet').addEventListener('click', () => openLinkHelp());
+    document.getElementById('btn-start-settings').addEventListener('click', () => openSettings());
+    document.getElementById('sw-pvp-kids').addEventListener('click', togglePvpKidsOnly);
+    document.getElementById('sw-pvp-kids-settings').addEventListener('click', togglePvpKidsOnly);
+    document.querySelectorAll('#start-kid-side .side-opt, #set-kid-side .side-opt').forEach(b => {
+      b.addEventListener('click', () => setPvpKidSide(b.dataset.side));
+    });
+
+    // 스토리 & 난이도 설정 단계
+    document.getElementById('story-lv-select').addEventListener('change', e => setStoryLevel(+e.target.value));
+    document.getElementById('story-lv-down').addEventListener('click', () => setStoryLevel(Store.levelOf(CHAPTERS[storyIdx]) - 1));
+    document.getElementById('story-lv-up').addEventListener('click', () => setStoryLevel(Store.levelOf(CHAPTERS[storyIdx]) + 1));
+    document.getElementById('btn-story-back').addEventListener('click', backToMapFromStory);
+
     document.getElementById('btn-map').addEventListener('click', openMap);
     document.getElementById('btn-close-map').addEventListener('click', () => document.getElementById('modal-map').classList.remove('open'));
     document.getElementById('btn-pass-play').addEventListener('click', () => {
-      passAndPlay = true;
-      document.getElementById('modal-map').classList.remove('open');
-      startBattle();
+      closeModal('modal-map');
+      startPassPlay();
     });
-    document.getElementById('btn-start-chapter').addEventListener('click', () => {
-      document.getElementById('modal-story').classList.remove('open');
-      startBattle();
-    });
+    document.getElementById('btn-start-chapter').addEventListener('click', startChapter);
 
     document.getElementById('btn-dojo').addEventListener('click', () => {
       if (mode === 'dojo') exitDojo(true);
@@ -4876,7 +5329,16 @@ const App = (() => {
       SFX.toggle();
       updateSoundUI();
     });
-    document.getElementById('btn-restart').addEventListener('click', startBattle);
+    document.getElementById('btn-restart').addEventListener('click', openRestartConfirm);
+    document.getElementById('confirm-cancel').addEventListener('click', () => {
+      closeModal('modal-confirm');
+      toast('계속 둘게요! 판은 그대로예요.');
+    });
+    document.getElementById('confirm-ok').addEventListener('click', () => {
+      closeModal('modal-confirm');
+      startBattle();
+      toast('🔄 처음 자리에서 새로 시작했어요!');
+    });
 
     // 🎚️ 실시간 AI 난이도 — 보스 카드 셀렉터 · − / + · 설정창 슬라이더
     const lvSel = document.getElementById('boss-level-select');
@@ -4902,11 +5364,13 @@ const App = (() => {
     document.getElementById('btn-settings').addEventListener('click', openSettings);
     document.getElementById('btn-settings-close').addEventListener('click', () => document.getElementById('modal-settings').classList.remove('open'));
     document.getElementById('sw-shield').addEventListener('click', () => {
+      if (blockedByPvp()) return;
       shieldOn = !shieldOn;
       updateToolBtns();
       toast(shieldOn ? '🛡️ 수호 방패가 켜졌어요!' : '🛡️ 수호 방패를 껐어요.');
     });
     document.getElementById('sw-hawk').addEventListener('click', () => {
+      if (blockedByPvp()) return;
       hawkOn = !hawkOn;
       updateToolBtns();
       renderBoard();
@@ -4939,15 +5403,18 @@ const App = (() => {
     document.getElementById('btn-sheet-link').addEventListener('click', openLinkHelp);
 
     document.getElementById('btn-shield').addEventListener('click', () => {
+      if (blockedByPvp()) return;
       shieldOn = !shieldOn; updateToolBtns();
       toast(shieldOn ? '🛡️ 수호 방패가 켜졌어요!' : '🛡️ 수호 방패를 껐어요.');
     });
     document.getElementById('btn-hawk').addEventListener('click', () => {
+      if (blockedByPvp()) return;
       hawkOn = !hawkOn; updateToolBtns(); renderBoard();
     });
 
     // 2단계 아빠 작전 힌트 — 0 → 1 → 2 → 0(취소) 순환
     document.getElementById('btn-hint').addEventListener('click', () => {
+      if (blockedByPvp()) return;
       if (showsBusy() || mode !== 'battle') return;
       if (hintStep === 2) { resetHint(false); return; }
       if (!cachedHint) cachedHint = AI.bestMove(state, 2, true);
@@ -4975,6 +5442,7 @@ const App = (() => {
     });
 
     document.getElementById('btn-undo').addEventListener('click', () => {
+      if (blockedByPvp()) return;
       if (showsBusy() || !history.length) return;
       if (!passAndPlay && history[history.length - 1].color === 'b' && history.length >= 2) {
         history.pop();
@@ -5046,10 +5514,10 @@ const App = (() => {
     // Esc 키로 열린 모달 닫기 (수호 방패처럼 선택이 필요한 모달은 제외)
     document.addEventListener('keydown', e => {
       if (e.key !== 'Escape') return;
-      const esc = DISMISS_ON_BACKDROP.concat(['modal-end']);
-      for (const id of esc) {
-        if (isModalOpen(id)) { closeModal(id); return; }
-      }
+      // 겹친 창은 화면 맨 위(문서상 뒤에 있는) 창부터 닫는다
+      const opened = Array.from(document.querySelectorAll('.modal-bg.open')).filter(el =>
+        DISMISS_ON_BACKDROP.includes(el.id) || el.id === 'modal-end');
+      if (opened.length) closeModal(opened[opened.length - 1].id);
     });
 
     const fromHash = /(?:^#|&)s=/.test(location.hash || '');
@@ -5061,8 +5529,8 @@ const App = (() => {
     }
 
     startBattle();
-    // 이미 한 지역 이상 정복한 재방문 사용자는 1장 스토리 창을 자동으로 띄우지 않는다
-    if (!Store.get().clearedChapters.length) openStoryIntro(0);
+    // 정복 수와 관계없이, 열면 항상 첫 화면(출전 / 2인 대국)에서 시작한다
+    openStart();
   }
 
   return { init };
