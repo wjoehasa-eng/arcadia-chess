@@ -479,6 +479,60 @@
     border-color: rgba(244, 63, 94, 0.35);
   }
 
+  /* 보스 카드 — 실시간 난이도 조절 (− Lv.4 초중급 +) */
+  .boss-lv-row {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    margin-top: 4px;
+    min-width: 0;
+  }
+  .lv-step {
+    width: 22px;
+    height: 22px;
+    flex-shrink: 0;
+    border-radius: 7px;
+    border: 1px solid rgba(148, 163, 184, 0.3);
+    background: rgba(30, 41, 59, 0.9);
+    color: var(--gold-light);
+    font-size: 13px;
+    font-weight: 900;
+    line-height: 1;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 0;
+    cursor: pointer;
+    touch-action: manipulation;
+    transition: transform 0.1s, opacity 0.15s;
+  }
+  .lv-step:active { transform: scale(0.92); }
+  .lv-step:disabled { opacity: 0.3; cursor: default; }
+  .boss-lv-row .lv-pick {
+    height: 22px;
+    flex-shrink: 0;
+    max-width: 118px;
+    border-radius: 7px;
+    border: 1px solid rgba(245, 158, 11, 0.45);
+    background: rgba(245, 158, 11, 0.14);
+    color: var(--gold-light);
+    font-size: 10.5px;
+    font-weight: 800;
+    padding: 0 2px;
+    cursor: pointer;
+    touch-action: manipulation;
+  }
+  .boss-lv-row .lv-pick option { background: #162238; color: #f1f5f9; }
+  .lv-area {
+    min-width: 0;
+    font-size: 10px;
+    font-weight: 700;
+    color: var(--text-sub);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
   .boss-dialogue {
     margin-top: 8px;
     background: rgba(15, 23, 42, 0.72);
@@ -1458,6 +1512,24 @@
     border-color: #6ee7b7;
   }
   .switch.on .knob { transform: translateX(18px); }
+  .set-lv-block { padding: 2px 0 4px; }
+  .set-lv-block input[type=range] {
+    width: 100%;
+    height: 24px;
+    margin: 0;
+    accent-color: #f59e0b;
+    cursor: pointer;
+    touch-action: manipulation;
+  }
+  .set-lv-scale {
+    display: flex;
+    justify-content: space-between;
+    font-size: 9.5px;
+    font-weight: 800;
+    color: var(--text-sub);
+    padding: 0 2px;
+    margin-top: -2px;
+  }
   .theme-seg {
     display: grid;
     grid-template-columns: repeat(3, 1fr);
@@ -1611,10 +1683,15 @@
             <div class="boss-portrait" id="boss-portrait"></div>
             <div class="boss-meta">
               <div class="boss-name">
-                <span id="boss-name-text">픽스 (Lv.1)</span>
+                <span id="boss-name-text">픽스</span>
                 <span class="turn-pill" id="turn-pill">우리 팀 차례</span>
               </div>
-              <div style="font-size:11px; color:var(--text-sub); margin-top:2px;" id="boss-role-text">허술한 고블린 척후병</div>
+              <div class="boss-lv-row" id="boss-lv-row">
+                <button class="lv-step" id="btn-lv-down" aria-label="난이도 한 단계 내리기" title="난이도 한 단계 내리기">−</button>
+                <select class="lv-pick" id="boss-level-select" aria-label="현재 대국 난이도" title="누르면 난이도를 바로 바꿔요"></select>
+                <button class="lv-step" id="btn-lv-up" aria-label="난이도 한 단계 올리기" title="난이도 한 단계 올리기">+</button>
+                <span class="lv-area" id="boss-role-text">허술한 고블린 척후병</span>
+              </div>
             </div>
           </div>
           <div class="boss-dialogue" id="boss-dialogue">"헤헤, 별빛 조각은 내 거야! 어라, 내 말이 어디 갔지?"</div>
@@ -1886,7 +1963,7 @@
 
       <div class="set-row">
         <span class="set-ico">💡</span>
-        <div class="set-txt"><b>작전 힌트</b><span>한 번 누르면 움직일 말을, 한 번 더 누르면 갈 칸을 알려줘요.</span></div>
+        <div class="set-txt"><b>작전 힌트</b><span>한 번 누르면 움직일 말, 한 번 더 누르면 갈 칸, 세 번째에 꺼요.</span></div>
       </div>
 
       <div class="set-row">
@@ -1902,6 +1979,17 @@
       <div class="set-row">
         <span class="set-ico">☁️</span>
         <div class="set-txt"><b>시트 저장 &amp; 모봉 코칭</b><span>이 대국의 기보를 구글 시트에 저장하고 모봉 코칭을 요청해요.</span></div>
+      </div>
+
+      <div class="set-sec-title">AI 난이도</div>
+      <div class="set-row" style="border-bottom:none;">
+        <span class="set-ico">🎚️</span>
+        <div class="set-txt"><b>현재 대국 난이도</b><span id="set-lv-desc">Lv.1 입문 (~400)</span></div>
+      </div>
+      <div class="set-lv-block" id="set-lv-block">
+        <input type="range" id="set-lv-range" min="1" max="8" step="1" value="1" aria-label="현재 대국 난이도">
+        <div class="set-lv-scale"><span>Lv.1 입문</span><span>Lv.4 초중급</span><span>Lv.8 마왕</span></div>
+        <p class="modal-note" style="margin-top:2px;">슬라이더를 움직이면 상대의 다음 수부터 바로 새 난이도로 둬요. 이 지역의 난이도로도 저장돼요.</p>
       </div>
 
       <div class="set-sec-title">화면 &amp; 소리</div>
@@ -3417,18 +3505,64 @@ const App = (() => {
     });
   }
 
+  /* ---------- 실시간 AI 난이도 조절 (보스 카드 · 설정창) ---------- */
+  function syncLevelControls() {
+    const lv = Store.levelOf(CHAPTERS[chapterIdx]);
+    const info = lvInfo(lv);
+    const hide = passAndPlay;
+
+    ['btn-lv-down', 'boss-level-select', 'btn-lv-up'].forEach(id => {
+      const el = document.getElementById(id);
+      if (el) el.style.display = hide ? 'none' : '';
+    });
+    const sel = document.getElementById('boss-level-select');
+    if (sel) {
+      if (!sel.options.length) sel.innerHTML = LEVELS.map(l => `<option value="${l.lv}">Lv.${l.lv} ${l.name}</option>`).join('');
+      if (sel.value !== String(lv)) sel.value = String(lv);
+    }
+    const down = document.getElementById('btn-lv-down');
+    const up = document.getElementById('btn-lv-up');
+    if (down) down.disabled = hide || lv <= 1;
+    if (up) up.disabled = hide || lv >= 8;
+
+    const block = document.getElementById('set-lv-block');
+    const range = document.getElementById('set-lv-range');
+    const desc = document.getElementById('set-lv-desc');
+    if (block) block.style.display = hide ? 'none' : '';
+    if (range && range.value !== String(lv)) range.value = String(lv);
+    if (desc) desc.textContent = hide
+      ? '2인 대결 중에는 AI 난이도가 없어요.'
+      : `Lv.${lv} ${info.name} (~${info.elo}) · ${info.desc}`;
+  }
+
+  // 현재 대국의 난이도를 바꾸고 지역 난이도로도 저장한다
+  function setBattleLevel(lv, opts = {}) {
+    if (passAndPlay) return null;
+    const n = Math.max(1, Math.min(8, Math.round(Number(lv)) || 1));
+    const ch = CHAPTERS[chapterIdx];
+    const info = lvInfo(n);
+    const prev = Store.levelOf(ch);
+    if (prev === n) { syncLevelControls(); return n; }
+    Store.setLevel(ch.id, n);
+    pushProgress();
+    syncLevelControls();
+    if (isModalOpen('modal-map')) refreshMap();
+    if (mode === 'battle') updateBattleUI();
+    if (opts.silent !== true) toast(`🎚️ 난이도를 Lv.${n} ${info.name} (~${info.elo})으로 바꿨어요!`);
+    return n;
+  }
+
   /* ---------- 전투 UI 업데이트 ---------- */
   function updateBattleUI(speech = null) {
     const ch = CHAPTERS[chapterIdx];
-    const lv = Store.levelOf(ch);
-    const info = lvInfo(lv);
     document.getElementById('top-chapter-label').textContent = passAndPlay ? '🤝 친구/아빠 2인 대결' : ch.zone;
     document.getElementById('boss-portrait').innerHTML = passAndPlay ? '<span style="font-size:30px;">🤝</span>' : ch.svg;
     document.getElementById('boss-portrait').classList.toggle('thinking', aiBusy);
-    document.getElementById('boss-name-text').textContent = passAndPlay ? '2인 자유 대결' : `${ch.name} · Lv.${lv}`;
+    document.getElementById('boss-name-text').textContent = passAndPlay ? '2인 자유 대결' : ch.name;
     document.getElementById('boss-role-text').textContent = passAndPlay
       ? '한 아이패드에서 번갈아 두기'
-      : `Lv.${lv} ${info.name} (~${info.elo}) · ${ch.area}`;
+      : (ch.area || '');
+    syncLevelControls();
     if (speech) document.getElementById('boss-dialogue').textContent = `"${speech}"`;
 
     const tp = document.getElementById('turn-pill');
@@ -3508,6 +3642,13 @@ const App = (() => {
 
     const p = cur.board[r][c];
     if (p && p.color === myColor) {
+      // 같은 기물을 한 번 더 누르면 선택 해제
+      if (selected && selected.r === r && selected.c === c) {
+        selected = null;
+        legals = [];
+        renderBoard();
+        return;
+      }
       selected = { r, c };
       legals = Chess.legalMoves(cur, myColor).filter(m => m.from.r === r && m.from.c === c);
       renderBoard();
@@ -3906,6 +4047,28 @@ const App = (() => {
   }
 
   /* ---------- 결정적 순간 자동 포착 & 복기 스튜디오 ---------- */
+  // 복기 종료 → 대국으로 복귀 (복기 버튼을 한 번 더 눌러도 호출)
+  function exitReview(withToast) {
+    if (mode !== 'review') return;
+    mode = 'battle';
+    tryBestMode = null;
+    selected = null; legals = []; arrows = [];
+    document.getElementById('panel-review').style.display = 'none';
+    document.getElementById('panel-battle').style.display = 'block';
+    document.getElementById('btn-review').classList.remove('active');
+    updateBattleUI();
+    renderBoard();
+    resumeAIifNeeded();
+    if (withToast) toast('🔍 복기를 닫고 대국으로 돌아왔어요.');
+  }
+
+  // 훈련소·복기에서 돌아왔을 때 흑 차례가 비어 있으면 AI를 다시 부른다
+  function resumeAIifNeeded() {
+    if (mode !== 'battle' || passAndPlay || aiBusy) return;
+    if (state.turn !== 'b' || Chess.status(state) !== 'playing') return;
+    scheduleAI();
+  }
+
   function openReviewStudio() {
     mode = 'review';
     tryBestMode = null;
@@ -4294,10 +4457,22 @@ const App = (() => {
   }
 
   function openMap() {
+    if (isModalOpen('modal-map')) { closeModal('modal-map'); return; }
     mapSel = chapterIdx;
     refreshMap();
     document.getElementById('modal-map').classList.add('open');
   }
+
+  // 모달 토글 헬퍼 (지도·설정 토글, 배경 클릭 닫기)
+  function isModalOpen(id) {
+    const el = document.getElementById(id);
+    return !!(el && el.classList.contains('open'));
+  }
+  function closeModal(id) {
+    const el = document.getElementById(id);
+    if (el) el.classList.remove('open');
+  }
+  const DISMISS_ON_BACKDROP = ['modal-map', 'modal-settings', 'modal-story', 'modal-coach', 'modal-link'];
 
   function toggleAdmin() {
     adminOn = !adminOn;
@@ -4353,6 +4528,27 @@ const App = (() => {
     loadDojo(dojoIdx);
   }
 
+  // 훈련소 종료 → 대국으로 복귀 (훈련소 버튼을 한 번 더 눌러도 호출)
+  function exitDojo(withToast) {
+    if (mode !== 'dojo') return;
+    mode = 'battle';
+    selected = null; legals = []; arrows = [];
+    document.getElementById('panel-dojo').style.display = 'none';
+    document.getElementById('panel-battle').style.display = 'block';
+    document.getElementById('btn-dojo').classList.remove('active');
+    syncDojoHintBtn();
+    updateBattleUI();
+    renderBoard();
+    resumeAIifNeeded();
+    if (withToast) toast('⚔️ 훈련소를 닫고 대국으로 돌아왔어요.');
+  }
+
+  function syncDojoHintBtn() {
+    const b = document.getElementById('btn-dojo-hint');
+    if (!b) return;
+    b.textContent = arrows.length ? '💡 힌트 끄기' : '💡 힌트 보기';
+  }
+
   function loadDojo(idx) {
     dojoIdx = idx;
     const pz = DOJO_PUZZLES[idx];
@@ -4360,6 +4556,7 @@ const App = (() => {
     selected = null; legals = []; lastMove = null; arrows = [];
     document.getElementById('dojo-desc').textContent = pz.desc;
     renderDojoList();
+    syncDojoHintBtn();
     renderBoard();
   }
 
@@ -4402,6 +4599,19 @@ const App = (() => {
     if (!b) return;
     if (hintStep > 0) b.dataset.step = String(hintStep);
     else delete b.dataset.step;
+    b.title = hintStep === 0 ? '아빠 작전 힌트 (1단계 → 2단계 → 끄기)'
+      : hintStep === 1 ? '1단계 힌트 켜짐 · 한 번 더 누르면 화살표 공개'
+      : '2단계 힌트 켜짐 · 한 번 더 누르면 끄기';
+  }
+
+  // 힌트 끄기 (3단계: 재클릭 시 취소)
+  function resetHint(quiet) {
+    hintStep = 0; hintSq = null; arrows = [];
+    markHintStep();
+    const hb = document.getElementById('hint-banner');
+    if (hb) { hb.classList.remove('show'); hb.textContent = ''; }
+    renderBoard();
+    if (!quiet) toast('💡 작전 힌트를 닫았어요.');
   }
 
   function applyTheme(i) {
@@ -4450,9 +4660,11 @@ const App = (() => {
     syncThemeUI();
     syncToggles();
     updateSoundUI();
+    syncLevelControls();
   }
 
   function openSettings() {
+    if (isModalOpen('modal-settings')) { closeModal('modal-settings'); return; }
     const input = document.getElementById('settings-sheet-url');
     if (input) input.value = Cloud.getUrl() || '';
     syncSettings();
@@ -4486,31 +4698,27 @@ const App = (() => {
       startBattle();
     });
 
-    document.getElementById('btn-dojo').addEventListener('click', openDojo);
-    document.getElementById('btn-exit-dojo').addEventListener('click', () => {
-      mode = 'battle';
-      document.getElementById('panel-battle').style.display = 'block';
-      document.getElementById('panel-dojo').style.display = 'none';
-      document.getElementById('btn-dojo').classList.remove('active');
-      renderBoard();
+    document.getElementById('btn-dojo').addEventListener('click', () => {
+      if (mode === 'dojo') exitDojo(true);
+      else openDojo();
     });
+    document.getElementById('btn-exit-dojo').addEventListener('click', () => exitDojo(false));
     document.getElementById('btn-dojo-reset').addEventListener('click', () => loadDojo(dojoIdx));
     document.getElementById('btn-dojo-hint').addEventListener('click', () => {
+      if (arrows.length) { arrows = []; syncDojoHintBtn(); renderBoard(); toast('💡 힌트 화살표를 닫았어요.'); return; }
       const h = DOJO_PUZZLES[dojoIdx].hint;
       arrows = [{ from: h.from, to: h.to, color: 'emerald', dashed: false }];
+      syncDojoHintBtn();
       renderBoard();
       toast('💡 초록색 화살표를 따라 움직여 보세요!');
     });
 
-    document.getElementById('btn-review').addEventListener('click', openReviewStudio);
-    document.getElementById('btn-quick-review').addEventListener('click', openReviewStudio);
-    document.getElementById('btn-exit-review').addEventListener('click', () => {
-      mode = 'battle'; tryBestMode = null; arrows = [];
-      document.getElementById('panel-battle').style.display = 'block';
-      document.getElementById('panel-review').style.display = 'none';
-      document.getElementById('btn-review').classList.remove('active');
-      renderBoard();
+    document.getElementById('btn-review').addEventListener('click', () => {
+      if (mode === 'review') exitReview(true);
+      else openReviewStudio();
     });
+    document.getElementById('btn-quick-review').addEventListener('click', openReviewStudio);
+    document.getElementById('btn-exit-review').addEventListener('click', () => exitReview(false));
 
     document.getElementById('rev-first').addEventListener('click', () => jumpReview(0));
     document.getElementById('rev-prev').addEventListener('click', () => jumpReview(revIdx - 1));
@@ -4527,6 +4735,26 @@ const App = (() => {
       updateSoundUI();
     });
     document.getElementById('btn-restart').addEventListener('click', startBattle);
+
+    // 🎚️ 실시간 AI 난이도 — 보스 카드 셀렉터 · − / + · 설정창 슬라이더
+    const lvSel = document.getElementById('boss-level-select');
+    lvSel.innerHTML = LEVELS.map(l => `<option value="${l.lv}">Lv.${l.lv} ${l.name}</option>`).join('');
+    lvSel.addEventListener('change', () => setBattleLevel(+lvSel.value));
+    document.getElementById('btn-lv-down').addEventListener('click', () => setBattleLevel(Store.levelOf(CHAPTERS[chapterIdx]) - 1));
+    document.getElementById('btn-lv-up').addEventListener('click', () => setBattleLevel(Store.levelOf(CHAPTERS[chapterIdx]) + 1));
+    const lvRange = document.getElementById('set-lv-range');
+    lvRange.addEventListener('input', () => {
+      const n = Math.max(1, Math.min(8, +lvRange.value));
+      const info = lvInfo(n);
+      document.getElementById('set-lv-desc').textContent = `Lv.${n} ${info.name} (~${info.elo}) · ${info.desc}`;
+    });
+    lvRange.addEventListener('change', () => setBattleLevel(+lvRange.value));
+
+    // 모달 바깥 배경 클릭으로 닫기 (지도·설정·스토리·코치노트·시트연결)
+    DISMISS_ON_BACKDROP.forEach(id => {
+      const bg = document.getElementById(id);
+      if (bg) bg.addEventListener('click', e => { if (e.target === bg) bg.classList.remove('open'); });
+    });
 
     // ⚙️ 설정 & 도구 안내 모달
     document.getElementById('btn-settings').addEventListener('click', openSettings);
@@ -4576,9 +4804,10 @@ const App = (() => {
       hawkOn = !hawkOn; updateToolBtns(); renderBoard();
     });
 
-    // 2단계 아빠 작전 힌트
+    // 2단계 아빠 작전 힌트 — 0 → 1 → 2 → 0(취소) 순환
     document.getElementById('btn-hint').addEventListener('click', () => {
       if (showsBusy() || mode !== 'battle') return;
+      if (hintStep === 2) { resetHint(false); return; }
       if (!cachedHint) cachedHint = AI.bestMove(state, 2, true);
       if (!cachedHint) return;
       const hb = document.getElementById('hint-banner');
@@ -4587,7 +4816,7 @@ const App = (() => {
         hintSq = cachedHint.move.from;
         arrows = [];
         const p = state.board[hintSq.r][hintSq.c];
-        hb.textContent = `💡 1단계 힌트: 초록색으로 빛나는 우리 ${PIECE_KR[p.type]}을(를) 움직여 보세요! (한 번 더 누르면 화살표 공개)`;
+        hb.textContent = `💡 1단계 힌트: 초록색으로 빛나는 우리 ${PIECE_KR[p.type]}을(를) 움직여 보세요! (한 번 더 누르면 화살표 공개, 세 번째에 끔)`;
         hb.classList.add('show');
         SFX.sparkle();
         markHintStep();
@@ -4595,7 +4824,7 @@ const App = (() => {
       } else {
         hintStep = 2;
         arrows = [{ from: cachedHint.move.from, to: cachedHint.move.to, color: 'emerald', dashed: false }];
-        hb.textContent = AI.explainTactic(state, cachedHint.move);
+        hb.textContent = AI.explainTactic(state, cachedHint.move) + ' (한 번 더 누르면 힌트를 끔)';
         hb.classList.add('show');
         SFX.sparkle();
         markHintStep();
@@ -4685,6 +4914,10 @@ const App = (() => {
     fen: Chess.toFEN(state), mode, passAndPlay, chapterIdx,
     moves: history.map(h => h.notation), savedGameId, shieldCount,
     tryBest: !!tryBestMode, animating, aiBusy,
+    level: Store.levelOf(CHAPTERS[chapterIdx]),
+    hintStep, arrows: arrows.length, selected: selected ? { ...selected } : null,
+    openModals: DISMISS_ON_BACKDROP.concat(['modal-shield', 'modal-end', 'modal-promo'])
+      .filter(id => isModalOpen(id)),
     cloud: Cloud.connected(), cleared: Store.get().clearedChapters
   });
 
