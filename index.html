@@ -2017,7 +2017,7 @@
 <!-- 모달 0: 첫 화면 — 출전 / 2인 대국 선택 -->
 <div class="modal-bg" id="modal-start">
   <div class="modal-box start-box">
-    <button class="start-close" id="btn-start-close" aria-label="닫고 보던 판 보기">✕</button>
+    <button class="start-close" id="btn-start-close" aria-label="닫기" title="닫기">✕</button>
     <div class="start-crest">♟️</div>
     <h2 class="start-title">아르카디아 체스 연대기</h2>
     <p class="start-sub">어떻게 놀까요? 하나를 골라 주세요!</p>
@@ -4398,6 +4398,8 @@ const App = (() => {
       if (changed) {
         renderDojoList();
         if (mode === 'battle') updateBattleUI();
+        if (isModalOpen('modal-story')) renderStoryLevel();
+        if (isModalOpen('modal-map')) refreshMap();
         if (loud) toast('☁️ 시트에서 진행도를 가져왔어요!');
       } else if (loud) {
         toast('☁️ 진행도가 이미 최신이에요.');
