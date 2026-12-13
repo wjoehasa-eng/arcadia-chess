@@ -91,8 +91,8 @@
     align-items: center;
     justify-content: space-between;
     padding: 0 14px;
-    background: rgba(11, 17, 32, 0.85);
-    backdrop-filter: blur(12px);
+    background: rgba(11, 17, 32, 0.94);
+    /* GPU 블러 과부하 완화 — 상단 바는 불투명 배경만으로 동일한 보임 */
     border-bottom: 1px solid var(--panel-border);
     gap: 8px;
     z-index: 30;
@@ -456,11 +456,11 @@
   .side-panel::-webkit-scrollbar-thumb { background: rgba(148, 163, 184, 0.25); border-radius: 6px; }
 
   .card {
-    background: var(--panel-bg);
+    background: rgba(18, 28, 48, 0.94);
     border: 1px solid var(--panel-border);
     border-radius: var(--radius);
     padding: 12px;
-    backdrop-filter: blur(10px);
+    /* GPU 블러 과부하 완화 — 카드가 많은 사이드 패널의 블러 중첩 해제 */
   }
 
   /* 보스 카드 */
@@ -962,8 +962,8 @@
   .modal-bg {
     position: fixed;
     inset: 0;
-    background: rgba(5, 10, 22, 0.78);
-    backdrop-filter: blur(6px);
+    background: rgba(5, 10, 22, 0.82);
+    backdrop-filter: blur(4px);
     display: none;
     align-items: center;
     justify-content: center;
@@ -3585,7 +3585,7 @@ const AI = (() => {
   }
 
   function quiesce(s, alpha, beta, colorSign, qDepth = 2) {
-    if (searchDeadline && (++searchNodes & 255) === 0 && Date.now() > searchDeadline) {
+    if (searchDeadline && (++searchNodes & 63) === 0 && Date.now() > searchDeadline) {
       searchAborted = true;
       return evaluateWhite(s, true) * colorSign;
     }
@@ -3605,7 +3605,7 @@ const AI = (() => {
   }
 
   function negamax(s, depth, alpha, beta, colorSign, useQ = true, qDepth = 2) {
-    if (searchDeadline && (++searchNodes & 255) === 0 && Date.now() > searchDeadline) {
+    if (searchDeadline && (++searchNodes & 63) === 0 && Date.now() > searchDeadline) {
       searchAborted = true;
       return evaluateWhite(s, true) * colorSign;
     }
@@ -3781,7 +3781,7 @@ const AI = (() => {
     // 시간 예산으로 탐색이 끊겨도 메이트를 내주는 수를 고르지 않도록, 가벼운 2수 전수 스캔으로 먼저 확인한다.
     let scanBase = pool;
     if (lv >= 4) {
-      const quick = scoredMoves(s, 2, false, 0, repMap, 0, 0);
+      const quick = scoredMoves(s, 2, false, 0, repMap, 0, 250);
       const safeMoves = quick.filter(x => x.sc > -70000).map(x => x.m);
       if (safeMoves.length) scanBase = safeMoves;
     }
@@ -3918,6 +3918,101 @@ const AI = (() => {
   }
 
   return { VAL, evaluateWhite, evalWhiteSearch, bestMove, bossMove, explainTactic };
+})();
+
+/* ============================================================================
+   5-2. AI 백그라운드 실행 (Blob Web Worker)
+   - Chess·AI는 DOM을 안 쓰는 순수 JS라 단일 HTML 안에서 Blob URL 워커로 돌릴 수 있다.
+   - 메인 스레드가 탐색에 묶이지 않아 저성능 기기(iPad)에서도 UI가 한 프레임도 멈추지 않는다.
+   - 워커 생성 실패·미지원 환경에서는 null을 주고 호출부가 기존 동기 호출로 폴백한다.
+   ============================================================================ */
+const AIWorker = (() => {
+  let worker = null;
+  let buildTried = false;
+  let reqSeq = 0;
+  const pending = new Map();
+  // 인라인 스크립트가 실행 중일 때만 유효한 참조 — 여기서 미리 잡아둔다
+  const SCRIPT_EL = (typeof document !== 'undefined' && document.currentScript) || null;
+
+  function buildSource() {
+    try {
+      const el = SCRIPT_EL || (function () {
+        const ss = document.getElementsByTagName ? document.getElementsByTagName('script') : null;
+        return (ss && ss.length) ? ss[ss.length - 1] : null;
+      })();
+      if (!el || !el.textContent) return null;
+      const src = el.textContent;
+      const grab = (name) => {
+        const m = src.match(new RegExp('const\\s+' + name + '\\s*=\\s*\\((.*?)\\)\\s*\\(\\);', 's'));
+        return m ? 'const ' + name + ' = (' + m[1] + ')();' : null;
+      };
+      const pc = src.match(/const PIECE_KR = \\{[^}]*\\};/);
+      const chess = grab('Chess');
+      const ai = grab('AI');
+      if (!chess || !ai) return null;
+      return (pc ? pc[0] + '\n' : '') + chess + '\n' + ai + '\n' +
+        'self.onmessage = function (e) {' +
+        '  const d = e.data || {};' +
+        '  try {' +
+        '    const mv = AI.bossMove(d.state, d.level, d.repKeys || []);' +
+        '    self.postMessage({ id: d.id, move: mv });' +
+        '  } catch (err) {' +
+        '    self.postMessage({ id: d.id, move: null, error: String((err && err.message) || err) });' +
+        '  }' +
+        '};';
+    } catch (e) { return null; }
+  }
+
+  function ensure() {
+    if (worker || buildTried) return worker;
+    buildTried = true;
+    if (typeof Worker === 'undefined' || typeof Blob === 'undefined' || !URL || !URL.createObjectURL) return null;
+    const code = buildSource();
+    if (!code) return null;
+    try {
+      worker = new Worker(URL.createObjectURL(new Blob([code], { type: 'application/javascript' })));
+      worker.onmessage = (e) => {
+        const d = e.data || {};
+        const res = pending.get(d.id);
+        if (res) { pending.delete(d.id); res(d.move); }
+      };
+      worker.onerror = () => {
+        // 워커 내부 오류: 대기 중인 요청을 모두 null로 풀어 동기 폴백으로 보낸다
+        pending.forEach(res => res(null));
+        pending.clear();
+        try { worker.terminate(); } catch (e) {}
+        worker = null;
+        buildTried = false;
+      };
+    } catch (e) {
+      worker = null;
+      return null;
+    }
+    return worker;
+  }
+
+  // 워커에서 bossMove를 비동기 실행 — 준비 실패·응답 지연 시 null을 주고 호출부가 폴백한다
+  function bossMoveAsync(s, level, repKeys) {
+    const w = ensure();
+    if (!w) return Promise.resolve(null);
+    return new Promise(resolve => {
+      const id = ++reqSeq;
+      pending.set(id, resolve);
+      try {
+        w.postMessage({ id, state: s, level, repKeys: repKeys || [] });
+      } catch (e) {
+        pending.delete(id);
+        return resolve(null);
+      }
+      setTimeout(() => {
+        if (pending.has(id)) { pending.delete(id); resolve(null); }
+      }, 5500);
+    });
+  }
+
+  function supported() { return !!ensure(); }
+
+  return { bossMoveAsync, supported };
 })();
 
 /* ============================================================================
@@ -4199,6 +4294,7 @@ const App = (() => {
   let lastMove = null;
   let aiBusy = false;
   let animating = false;
+  let aiTimer = null; // scheduleAI 예약 타이머 — 중복 예약·잔존 방지용
   let shieldCount = 0;
   let savedGameId = null;
   let progressTimer = null;
@@ -4433,13 +4529,25 @@ const App = (() => {
         box.style.transform = `translate(${dx}px, ${dy}px)`;
       }
 
+      // iPadOS Safari에서 anim.finished가 늦거나 누락돼도 화면이 멈추지 않게
+      // 완료 신호와 하드 타임아웃을 동시에 걸고, 어느 쪽이든 딱 한 번만 마무리한다.
+      let doneOnce = false;
+      let guardTimer = null;
       const done = () => {
+        if (doneOnce) return;
+        doneOnce = true;
+        if (guardTimer) { clearTimeout(guardTimer); guardTimer = null; }
         box.remove();
         lift.remove();
         resolve();
       };
+      guardTimer = setTimeout(() => {
+        if (doneOnce) return;
+        try { if (anim && anim.cancel) anim.cancel(); } catch (e) {}
+        done();
+      }, ms + 120);
       if (anim && anim.finished) anim.finished.then(done).catch(done);
-      else setTimeout(done, ms + 30);
+      else done();
     });
   }
 
@@ -4931,24 +5039,58 @@ const App = (() => {
     animateMove(before, state, m, { ms: opts.ms || 265 }).then(land);
   }
 
+  // AI 차례 복구용 최후의 안전망 — 합법 수 중 하나를 반드시 내놓는다
+  function aiFallbackMove() {
+    try {
+      const ms2 = Chess.legalMoves(state, 'b');
+      return ms2.length ? ms2[0] : null;
+    } catch (e) { return null; }
+  }
+
   // AI: 잠깐 '생각하는' 텀을 준 뒤 기물을 부드럽게 미끄러뜨린다.
+  // 계산은 Blob Web Worker(백그라운드)에서 돌고, 어떤 오류가 나도 aiBusy가 풀리고 턴이 복구된다.
   function scheduleAI() {
     if (passAndPlay || mode !== 'battle') return;
+    if (aiTimer) { clearTimeout(aiTimer); aiTimer = null; } // 잔존 예약 제거 — 중복 AI 호출 방지
     aiBusy = true;
     updateBattleUI();
     const ch = CHAPTERS[chapterIdx];
     const seq = battleSeq;
     const thinkMs = 650 + Math.random() * 110;
-    setTimeout(() => {
+    aiTimer = setTimeout(() => {
+      aiTimer = null;
       if (seq !== battleSeq || mode !== 'battle' || passAndPlay || state.turn !== 'b') {
         aiBusy = false;
         updateBattleUI();
         return;
       }
-      const aiM = AI.bossMove(state, Store.levelOf(ch), repKeys);
-      aiBusy = false;
-      if (!aiM) { updateBattleUI(); return; }
-      commitMove(aiM, { ms: 365, ai: true });
+      const lv = Store.levelOf(ch);
+      let settled = false;
+      const finish = (aiM) => {
+        if (settled) return; // 딱 한 번만 마무리 — 중복 수 방지
+        settled = true;
+        aiBusy = false;
+        if (!aiM) { updateBattleUI(); return; }
+        commitMove(aiM, { ms: 365, ai: true });
+      };
+      // 어떤 경우에도 6초 안에는 턴이 돌아오게 하는 하드 타임아웃
+      const hard = setTimeout(() => finish(aiFallbackMove()), 6000);
+      const syncFallback = () => {
+        try { return AI.bossMove(state, lv, repKeys); }
+        catch (e) { return aiFallbackMove(); }
+      };
+      try {
+        AIWorker.bossMoveAsync(state, lv, repKeys).then(m => {
+          clearTimeout(hard);
+          finish(m || syncFallback());
+        }).catch(() => {
+          clearTimeout(hard);
+          finish(syncFallback());
+        });
+      } catch (e) {
+        clearTimeout(hard);
+        finish(syncFallback());
+      }
     }, thinkMs);
   }
 
@@ -5783,6 +5925,7 @@ const App = (() => {
     repKeys = [Chess.posKey(state)];
     analyzeSeq++;
     battleSeq++;
+    if (aiTimer) { clearTimeout(aiTimer); aiTimer = null; }
     selected = null; legals = []; lastMove = null; arrows = []; aiBusy = false;
     hintStep = 0; hintSq = null; cachedHint = null;
     markHintStep();
