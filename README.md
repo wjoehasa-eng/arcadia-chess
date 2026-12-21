@@ -10,6 +10,7 @@
 | 파일 | 설명 |
 | --- | --- |
 | `index.html` | 앱 본문 (HTML + CSS + JS 한 파일, 지도 SVG 경로 포함) |
+| `sw.js` | 서비스워커 — HTML은 항상 네트워크 우선으로 받아 새 버전을 즉시 반영(PWA 자동 업데이트) |
 | `manifest.webmanifest` | PWA 매니페스트 |
 | `icon-192.png`, `icon-512.png` | 홈 화면 아이콘 (플랫 2D) |
 | `Code.gs` | 구글 시트 연동용 Google Apps Script (개인정보 없음) |
@@ -112,9 +113,13 @@
 
 - `main` 브랜치가 원본입니다.
 - GitHub Pages는 `gh-pages` 브랜치를 바라봅니다. 사이트 파일을 고쳤다면 두 브랜치를 함께 갱신하세요.
+- 서비스워커(`sw.js`)가 `index.html`을 항상 네트워크에서 새로 받아오므로(네트워크 우선),
+  배포 뒤 아이패드 홈 화면 앱을 다시 열면 새 버전이 바로 적용됩니다.
+  대대적인 수정을 배포할 때는 `sw.js`의 `VERSION` 문자열도 함께 올리세요.
+  지금 설치된 버전은 앱의 `⚙️ 설정` 맨 아래에 표시됩니다(`APP_VERSION`).
 
 ```bash
 # main에 커밋한 뒤 gh-pages로 사이트 파일만 반영
-rm -rf /tmp/site && mkdir /tmp/site && cp index.html manifest.webmanifest icon-192.png icon-512.png README.md /tmp/site/ && touch /tmp/site/.nojekyll
+rm -rf /tmp/site && mkdir /tmp/site && cp index.html sw.js manifest.webmanifest icon-192.png icon-512.png README.md /tmp/site/ && touch /tmp/site/.nojekyll
 cd /tmp/site && git init -b gh-pages && git add -A && git commit -m "사이트 갱신" && git push --force https://github.com/<owner>/<repo>.git gh-pages
 ```
